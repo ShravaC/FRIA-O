@@ -1,0 +1,2124 @@
+# Vocabulary only, no actual model or deployment data - that's in the two
+# model card files. Everything here is classes and properties.
+
+@prefix rdf:      <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:     <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:      <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:      <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:     <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:      <http://purl.org/dc/terms/> .
+@prefix dpv:      <https://w3id.org/dpv#> .                        # reused wholesale rather than reinvented
+@prefix risk:     <https://w3id.org/dpv/risk#> .                   # DPV's risk module - severity, likelihood, mitigations
+@prefix ai:       <https://w3id.org/dpv/tech/ai#> .
+@prefix eu-rights: <https://w3id.org/dpv/legal/eu/rights#> .
+@prefix eu-aiact: <https://w3id.org/dpv/legal/eu/aiact#> .
+@prefix airo:     <https://w3id.org/airo#> .                       # just need airo:AISubject from this one
+@prefix dcat:     <http://www.w3.org/ns/dcat#> .                   # mostly for this ontology's own metadata below
+@prefix odrl:     <http://www.w3.org/ns/odrl/2/> .                 # barely used
+@prefix sh:       <http://www.w3.org/ns/shacl#> .                  # actual shapes are in fria-validation-shapes.ttl
+@prefix vann:     <http://purl.org/vocab/vann/> .                  # FOOPS checks for this
+@prefix vcard:    <http://www.w3.org/2006/vcard/ns#> .             # for dcat:contactPoint below
+@prefix bibo:     <http://purl.org/ontology/bibo/> .               # just need bibo:status
+@prefix fria:     <https://w3id.org/llm-fria#> .                   # this ontology - not registered anywhere yet
+@prefix ex:       <https://example.org/modelcards/> .              # only used here for the Section 8.2 rule individuals; the rest of ex: lives in the model card files
+
+
+
+# Ontology metadata
+# Went further than a basic title/description/creator/license set here because
+# OOPS! and FOOPS! specifically check for more than that. Checked FOOPS's own
+# test catalogue (w3id.org/foops/catalogue) and its source on GitHub
+# (oeg-upm/fair_ontologies) to see exactly what OM1-OM5/VOC1-4 look for,
+# rather than guessing:
+#   - vann:preferredNamespace{Prefix,Uri} - lets tooling recover "fria:" unambiguously
+#   - owl:versionIRI - a dereferenceable-in-principle id for this exact version
+#   - dct:issued alongside dct:created/dct:modified (first release vs project start vs last edit)
+#   - dcat:contactPoint as structured vcard data rather than a bare literal
+#   - dcat:keyword for findability
+#   - dct:bibliographicCitation so anyone reusing this knows how to cite it
+#   - dct:publisher, dct:source and bibo:status round out FOOPS's "detailed
+#     metadata" check (OM3) - dct:source points at the AI Act itself (ELI
+#     URI) since that's genuinely this ontology's normative source, not a
+#     bibliographic filler value. Left out bibo:doi and foaf:logo: this
+#     project doesn't have either yet, and a placeholder value would be
+#     worse than the field being absent.
+
+
+
+
+fria: a owl:Ontology ;
+    rdfs:label "LLM Fundamental Rights Impact Assessment Ontology"@en ;
+    dct:title "LLM Fundamental Rights Impact Assessment Ontology"@en ;
+    dct:description """An ontology for representing the fundamental rights risks of
+    Large Language Models (LLMs) in Annex III high-risk public sector contexts under
+    the EU AI Act, designed to support Fundamental Rights Impact Assessments (FRIA)
+    as required by Article 27 of Regulation (EU) 2024/1689."""@en ;
+    dct:creator "Shravani Chougule"@en ;
+    dct:contributor "David Lewis"@en ;
+    dct:publisher "Trinity College Dublin"@en ;
+    dct:source <http://data.europa.eu/eli/reg/2024/1689/oj> ;
+    bibo:status "stable"@en ;
+    dct:created "2026-01-01"^^xsd:date ;
+    dct:issued "2026-06-01"^^xsd:date ;
+    dct:modified "2026-06-01"^^xsd:date ;
+    owl:versionInfo "1.0.0" ;
+    owl:versionIRI <https://w3id.org/llm-fria/1.0.0> ;
+    owl:imports <https://w3id.org/dpv> ,
+        <https://w3id.org/dpv/risk> ,
+        <https://w3id.org/dpv/tech/ai> ,
+        <https://w3id.org/dpv/legal/eu/rights> ,
+        <https://w3id.org/dpv/legal/eu/aiact> ,
+        <https://w3id.org/airo> ,
+        <http://www.w3.org/ns/dcat#> ,
+        <http://www.w3.org/2006/vcard/ns#> ;
+    dct:identifier "https://w3id.org/llm-fria#" ;
+    dct:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dct:bibliographicCitation """Chougule, S., Lewis, D. (2026). LLM Fundamental
+    Rights Impact Assessment Ontology (FRIA-O), v1.0.0. Trinity College Dublin."""@en ;
+    vann:preferredNamespacePrefix "fria" ;
+    vann:preferredNamespaceUri "https://w3id.org/llm-fria#" ;
+    dcat:keyword "EU AI Act"@en , "Fundamental Rights Impact Assessment"@en ,
+        "Large Language Models"@en , "General Purpose AI"@en , "Annex III"@en ;
+    dcat:contactPoint [
+        a vcard:Individual ;
+        vcard:fn "Shravani Chougule" ;
+        vcard:hasEmail <mailto:chouguls@tcd.ie>
+    ] ;
+    rdfs:comment """This ontology extends DPV, MLDCAT-AP, and the EU AI Act
+    vocabulary to provide the missing fundamental rights risk layer in GPAI
+    model cards. It is the first vocabulary specifically designed to bridge the
+    gap between GPAI model card documentation and Article 27 FRIA requirements."""@en .
+
+
+# External term type declarations
+#
+# owl:imports above pulls in DPV, AIRO, DCAT and vCard formally, but OOPS!/FOOPS!
+# validate the submitted file in isolation and don't dereference imports over
+# the network. So every external term this ontology reuses in a triple here (as
+# an rdfs:subClassOf/domain/range target, or an rdfs:subPropertyOf target) gets
+# re-asserted below with its rdf:type. This isn't redefining dpv:Risk,
+# ai:AIModel, airo:AISubject etc. - they're still fully defined by their home
+# vocabularies - just minimal stubs so the terms parse as well-typed OWL
+# entities when this file is read standalone.
+
+ai:AIModel a owl:Class .
+
+
+eu-aiact:ModelDocumentation a owl:Class .
+eu-aiact:HighRiskAISystem a owl:Class .
+eu-aiact:HighRiskAISystem-AnnexIII-3-a a owl:Class .
+eu-aiact:HighRiskAISystem-AnnexIII-3-b a owl:Class .
+eu-aiact:HighRiskAISystem-AnnexIII-3-c a owl:Class .
+eu-aiact:HighRiskAISystem-AnnexIII-3-d a owl:Class .
+eu-aiact:HighRiskAISystem-AnnexIII-4-a a owl:Class .
+eu-aiact:HighRiskAISystem-AnnexIII-4-b a owl:Class .
+eu-aiact:HighRiskAISystem-AnnexIII-5-a a owl:Class .
+eu-aiact:HighRiskAISystem-AnnexIII-5-b a owl:Class .
+eu-aiact:HighRiskAISystem-AnnexIII-5-c a owl:Class .
+eu-aiact:HighRiskAISystem-AnnexIII-5-d a owl:Class .
+eu-aiact:HighRiskAISystem-AnnexIII-6-a a owl:Class .
+eu-aiact:HighRiskAISystem-AnnexIII-6-b a owl:Class .
+eu-aiact:HighRiskAISystem-AnnexIII-6-c a owl:Class .
+eu-aiact:HighRiskAISystem-AnnexIII-6-d a owl:Class .
+eu-aiact:HighRiskAISystem-AnnexIII-6-e a owl:Class .
+eu-aiact:HighRiskAISystem-AnnexIII-7-a a owl:Class .
+eu-aiact:HighRiskAISystem-AnnexIII-7-b a owl:Class .
+eu-aiact:HighRiskAISystem-AnnexIII-7-c a owl:Class .
+eu-aiact:HighRiskAISystem-AnnexIII-7-d a owl:Class .
+eu-aiact:HighRiskAISystem-AnnexIII-8-a a owl:Class .
+eu-aiact:HighRiskAISystem-AnnexIII-8-b a owl:Class .
+
+dpv:Risk a owl:Class .
+dpv:RiskMitigationMeasure a owl:Class .
+dpv:LegalBasis a owl:Class .
+dpv:DataSubject a owl:Class .
+dpv:hasRisk a owl:ObjectProperty .
+dpv:isMitigatedByMeasure a owl:ObjectProperty .
+
+# dpv:Severity/dpv:Likelihood were left unstubbed on 2026-07-10 - at that point
+# they only ever showed up in explanatory comments, never asserted as real RDF
+# terms here. Section 8 changes that: fria:baselineSeverity/effectiveSeverity/
+# baselineLikelihood/effectiveLikelihood need an actual sh:class-checkable
+# range, not just documentation, so these two classes plus the individual DPV
+# risk-module values this project actually uses (real rdf:value, taken from
+# DPV's own 7-level severity/likelihood scales) get stubbed the same way
+# dpv:Risk etc. did above. dpv:hasSeverity and dpv:hasLikelihood themselves are
+# reused directly from DPV, unstubbed, on risk instances in the model card
+# files - they answer CQ-D3 and CQ-D4 respectively.
+dpv:Severity a owl:Class .
+dpv:Likelihood a owl:Class .
+
+risk:ExtremelyLowSeverity a dpv:Severity ; rdf:value 0.01 .
+risk:VeryLowSeverity a dpv:Severity ; rdf:value 0.1 .
+risk:LowSeverity a dpv:Severity ; rdf:value 0.25 .
+risk:ModerateSeverity a dpv:Severity ; rdf:value 0.5 .
+risk:HighSeverity a dpv:Severity ; rdf:value 0.75 .
+risk:VeryHighSeverity a dpv:Severity ; rdf:value 0.9 .
+risk:ExtremelyHighSeverity a dpv:Severity ; rdf:value 0.99 .
+
+risk:ExtremelyLowLikelihood a dpv:Likelihood ; rdf:value 0.01 .
+risk:VeryLowLikelihood a dpv:Likelihood ; rdf:value 0.1 .
+risk:LowLikelihood a dpv:Likelihood ; rdf:value 0.25 .
+risk:ModerateLikelihood a dpv:Likelihood ; rdf:value 0.5 .
+risk:HighLikelihood a dpv:Likelihood ; rdf:value 0.75 .
+risk:VeryHighLikelihood a dpv:Likelihood ; rdf:value 0.9 .
+risk:ExtremelyHighLikelihood a dpv:Likelihood ; rdf:value 0.99 .
+
+eu-rights:EUFundamentalRight a owl:Class .
+
+airo:AISubject a owl:Class ;
+    rdfs:label "General population (no narrower affected group applies)"@en .
+
+dcat:contactPoint a owl:ObjectProperty .
+dcat:keyword a rdf:Property .
+
+vcard:Individual a owl:Class .
+vcard:fn a owl:DatatypeProperty .
+vcard:hasEmail a owl:ObjectProperty .
+
+
+
+# SECTION 1: AI system classes
+# Extends the DPV AI extension and EU AI Act vocabulary
+#
+# Three top-level categories everything else attaches to: the model itself,
+# the act of deploying it, and its documentation. Each is subClassOf an
+# existing DPV/AI-Act class rather than invented from scratch, so anyone who
+# already knows DPV picks this up for free.
+ 
+
+fria:LargeLanguageModel a owl:Class ;
+    rdfs:subClassOf ai:AIModel ;
+    rdfs:label "Large Language Model"@en ;
+    rdfs:comment """A general-purpose AI model based on transformer architecture,
+    trained on large text corpora, capable of generating, summarising, translating,
+    and reasoning over natural language. LLMs typically qualify as General Purpose AI 
+    (GPAI) under Article 51 of the EU AI Act."""@en ;
+    skos:example "GPT-4, Llama 3, Gemini 1.5, Claude 3" ;
+    rdfs:isDefinedBy fria: .
+
+fria:HighRiskAIDeployment a owl:Class ;
+    rdfs:label "High-Risk AI Deployment"@en ;
+    rdfs:comment """eu-aiact:HighRiskAISystem is the abstract regulatory category defined
+    by the AI Act vocabulary - it classifies a kind of AI system, not an act of deploying
+    one. fria:HighRiskAIDeployment is this ontology's domain-specific specialisation: it
+    represents a concrete, situated instance of deployment - a named deployer organisation
+    operating a specific AI system in a specific Annex III context, with its own legal
+    basis, oversight arrangements, and affected population. It is this situated instance,
+    not the abstract system category, that actually triggers the Article 27 FRIA
+    obligation, since Article 27 is a deployer obligation tied to a concrete use, not a
+    property of the AI system type in the abstract. Linked to eu-aiact:HighRiskAISystem
+    via fria:hasDeployment rather than rdfs:subClassOf, since this is a situated instance
+    of deployment, not a narrower subcategory of the system class. Together with
+    fria:usesModel, answers CQ-A1 (what AI system is deployed, and what is its
+    name)."""@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:GPAIModelCard a owl:Class ;
+    rdfs:subClassOf eu-aiact:ModelDocumentation ;
+    rdfs:label "GPAI Model Card"@en ;
+    rdfs:comment """The machine-readable documentation for a General Purpose AI model 
+    as required by Articles 53 and Annexes XI and XII of the EU AI Act and the GPAI 
+    Code of Practice Transparency Chapter. This ontology extends the standard model 
+    card with fundamental rights risk metadata."""@en ;
+    rdfs:isDefinedBy fria: .
+
+
+ 
+# SECTION 2: Annex III use case categories
+# Based on EU AI Act Annex III and the May 2026 Classification Guidelines
+ 
+
+fria:AnnexIIICategory a owl:Class ;
+    rdfs:label "Annex III High-Risk Category"@en ;
+    rdfs:comment """One of the eight high-risk AI application categories listed in
+    Annex III of the EU AI Act (Regulation EU 2024/1689), as clarified by the
+    Commission Guidelines on High-Risk AI Classification (May 2026)."""@en ;
+    rdfs:isDefinedBy fria: .
+
+# Each fria:AnnexIII_* term below is punned - both an individual of
+# fria:AnnexIIICategory (so it works directly as an object-property value, e.g.
+# fria:fallsUnderAnnexIII fria:AnnexIII_EssentialServices) and an owl:Class (so
+# DPV's finer-grained eu-aiact Annex III subclasses can rdfs:subClassOf it -
+# see "DPV AI Act interoperability" below). Same dual-typing pattern DPV itself
+# uses for risk:HighSeverity etc., which are simultaneously rdfs:Class,
+# skos:Concept, and dpv:Severity.
+
+fria:AnnexIII_Employment a fria:AnnexIIICategory , owl:Class ;
+    rdfs:label "Employment, Workers Management and Access to Self-Employment"@en ;
+    rdfs:comment "Annex III Category 4: AI used in recruitment, HR management, promotion, termination, and task allocation."@en ;
+    skos:notation "Annex III (4)" ;
+    rdfs:isDefinedBy fria: .
+
+fria:AnnexIII_EssentialServices a fria:AnnexIIICategory , owl:Class ;
+    rdfs:label "Access to Essential Private and Public Services and Benefits"@en ;
+    rdfs:comment "Annex III Category 5(a)-(b): AI used in welfare benefits, healthcare access, housing allocation, and social scoring."@en ;
+    skos:notation "Annex III (5)" ;
+    rdfs:isDefinedBy fria: .
+
+fria:AnnexIII_Education a fria:AnnexIIICategory , owl:Class ;
+    rdfs:label "Education and Vocational Training"@en ;
+    rdfs:comment "Annex III Category 3: AI used in educational assessment, admissions, and performance monitoring."@en ;
+    skos:notation "Annex III (3)" ;
+    rdfs:isDefinedBy fria: .
+
+fria:AnnexIII_LawEnforcement a fria:AnnexIIICategory , owl:Class ;
+    rdfs:label "Law Enforcement"@en ;
+    rdfs:comment "Annex III Category 6: AI used in crime prediction, evidence analysis, and criminal justice risk assessment."@en ;
+    skos:notation "Annex III (6)" ;
+    rdfs:isDefinedBy fria: .
+
+fria:AnnexIII_Asylum a fria:AnnexIIICategory , owl:Class ;
+    rdfs:label "Migration, Asylum and Border Control"@en ;
+    rdfs:comment "Annex III Category 7: AI used in asylum claim processing, visa assessment, and border control."@en ;
+    skos:notation "Annex III (7)" ;
+    rdfs:isDefinedBy fria: .
+
+fria:AnnexIII_Justice a fria:AnnexIIICategory , owl:Class ;
+    rdfs:label "Administration of Justice and Democratic Processes"@en ;
+    rdfs:comment "Annex III Category 8: AI used in legal dispute resolution and judicial decision support."@en ;
+    skos:notation "Annex III (8)" ;
+    rdfs:isDefinedBy fria: .
+
+
+# DPV AI Act interoperability
+# eu-aiact: already has Annex III classes, but at a finer grain than this
+# ontology - one class per lettered sub-point (eu-aiact:HighRiskAISystem-AnnexIII-5-a
+# for benefit eligibility, -5-b for creditworthiness, and so on), with no umbrella
+# class for the numbered category as a whole. Rather than duplicate those terms,
+# this ontology keeps its own coarser fria:AnnexIII_* categories - which carry
+# annotations DPV doesn't, like skos:notation and the use-case framing the FRIA
+# wizard's category picker needs - and asserts each relevant DPV sub-point class
+# as rdfs:subClassOf the matching fria: category. A reasoner can then infer that
+# a system typed with a DPV sub-point class also falls under the broader fria:
+# category, so both vocabularies stay usable together without duplicate modelling.
+
+eu-aiact:HighRiskAISystem-AnnexIII-3-a rdfs:subClassOf fria:AnnexIII_Education .
+eu-aiact:HighRiskAISystem-AnnexIII-3-b rdfs:subClassOf fria:AnnexIII_Education .
+eu-aiact:HighRiskAISystem-AnnexIII-3-c rdfs:subClassOf fria:AnnexIII_Education .
+eu-aiact:HighRiskAISystem-AnnexIII-3-d rdfs:subClassOf fria:AnnexIII_Education .
+
+eu-aiact:HighRiskAISystem-AnnexIII-4-a rdfs:subClassOf fria:AnnexIII_Employment .
+eu-aiact:HighRiskAISystem-AnnexIII-4-b rdfs:subClassOf fria:AnnexIII_Employment .
+
+eu-aiact:HighRiskAISystem-AnnexIII-5-a rdfs:subClassOf fria:AnnexIII_EssentialServices .
+eu-aiact:HighRiskAISystem-AnnexIII-5-b rdfs:subClassOf fria:AnnexIII_EssentialServices .
+eu-aiact:HighRiskAISystem-AnnexIII-5-c rdfs:subClassOf fria:AnnexIII_EssentialServices .
+eu-aiact:HighRiskAISystem-AnnexIII-5-d rdfs:subClassOf fria:AnnexIII_EssentialServices .
+
+eu-aiact:HighRiskAISystem-AnnexIII-6-a rdfs:subClassOf fria:AnnexIII_LawEnforcement .
+eu-aiact:HighRiskAISystem-AnnexIII-6-b rdfs:subClassOf fria:AnnexIII_LawEnforcement .
+eu-aiact:HighRiskAISystem-AnnexIII-6-c rdfs:subClassOf fria:AnnexIII_LawEnforcement .
+eu-aiact:HighRiskAISystem-AnnexIII-6-d rdfs:subClassOf fria:AnnexIII_LawEnforcement .
+eu-aiact:HighRiskAISystem-AnnexIII-6-e rdfs:subClassOf fria:AnnexIII_LawEnforcement .
+
+eu-aiact:HighRiskAISystem-AnnexIII-7-a rdfs:subClassOf fria:AnnexIII_Asylum .
+eu-aiact:HighRiskAISystem-AnnexIII-7-b rdfs:subClassOf fria:AnnexIII_Asylum .
+eu-aiact:HighRiskAISystem-AnnexIII-7-c rdfs:subClassOf fria:AnnexIII_Asylum .
+eu-aiact:HighRiskAISystem-AnnexIII-7-d rdfs:subClassOf fria:AnnexIII_Asylum .
+
+eu-aiact:HighRiskAISystem-AnnexIII-8-a rdfs:subClassOf fria:AnnexIII_Justice .
+eu-aiact:HighRiskAISystem-AnnexIII-8-b rdfs:subClassOf fria:AnnexIII_Justice .
+
+
+# SECTION 3: Fundamental rights risk class hierarchy
+# The core contribution of this ontology - extends dpv:Risk, all 12 risks
+# from the LLM Fundamental Rights Risk Taxonomy.
+#
+# Everything below is a class, not an instance - "Hallucination Risk" as a
+# general category, not a claim that any particular model has it. The actual
+# instances get created in the model card files (gpt4-welfare-modelcard.ttl,
+# mistral-asylum-modelcard.ttl); e.g. GPT-4's own Hallucination Risk is typed
+# as an instance of fria:HallucinationRisk there.
+#
+# Each rdfs:comment below spells out why that risk exists and why it's
+# LLM-specific rather than a generic AI risk.
+
+
+
+# Parent Classes 
+
+fria:FundamentalRightsRisk a owl:Class ;
+    rdfs:subClassOf dpv:Risk ;
+    rdfs:label "Fundamental Rights Risk"@en ;
+    rdfs:comment """A risk that specifically threatens one or more rights protected
+    by the EU Charter of Fundamental Rights (2000/C 364/01). This class bridges
+    the gap between general AI risk vocabulary (DPV) and the specific fundamental
+    rights assessment required by Article 27 of the EU AI Act.
+
+    Risk sources for individual risk instances are documented by reusing DPV's own
+    risk:RiskSource class and risk:hasRiskSource property directly, rather than
+    introducing a parallel fria:RiskSource class - DPV already defines RiskSource as
+    'the cause or source which by itself or with another source has the potential to
+    give rise to risk', which is exactly what is needed here. See the model card data
+    files for per-risk risk:RiskSource individuals (e.g. the LLM's next-token
+    prediction mechanism as the source of HallucinationRisk). risk:hasRiskSource
+    answers CQ-D6."""@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:LLMSpecificFundamentalRightsRisk a owl:Class ;
+    rdfs:subClassOf fria:FundamentalRightsRisk ;
+    rdfs:label "LLM-Specific Fundamental Rights Risk"@en ;
+    rdfs:comment """A fundamental rights risk that arises specifically from properties 
+    of Large Language Models, including their training data, architecture, generative 
+    nature, opacity, and emergent behaviours, rather than from AI systems in general."""@en ;
+    rdfs:isDefinedBy fria: .
+
+#  Risk 1: Hallucination 
+
+fria:HallucinationRisk a owl:Class ;
+    rdfs:subClassOf fria:LLMSpecificFundamentalRightsRisk ;
+    rdfs:label "Hallucination Risk"@en ;
+    rdfs:comment """The LLM generates false information, fabricated legal rules, 
+    non-existent case references, invented statistics, and presents it with 
+    apparent confidence. This risk arises from the LLM's next-token prediction 
+    mechanism, which does not distinguish between accurate and inaccurate outputs. 
+    In high-risk public sector contexts, hallucinated outputs can lead to unlawful 
+    decisions affecting welfare, legal rights, or asylum claims."""@en ;
+    skos:broader fria:LLMSpecificFundamentalRightsRisk ;
+    rdfs:isDefinedBy fria: .
+
+
+
+#  Risk 2: Bias 
+
+fria:BiasRisk a owl:Class ;
+    rdfs:subClassOf fria:LLMSpecificFundamentalRightsRisk ;
+    rdfs:label "Bias and Discrimination Risk"@en ;
+    rdfs:comment """The LLM produces outputs that systematically disadvantage 
+    individuals or groups based on protected characteristics (race, gender, 
+    ethnicity, disability, age, migration status, religion) encoded in its 
+    training data. The discrimination is often indirect and statistical, making 
+    it invisible to individual decision-makers."""@en ;
+    skos:broader fria:LLMSpecificFundamentalRightsRisk ;
+    rdfs:isDefinedBy fria: .
+
+#  Risk 3: Opacity 
+
+fria:OpacityRisk a owl:Class ;
+    rdfs:subClassOf fria:LLMSpecificFundamentalRightsRisk ;
+    rdfs:label "Opacity and Lack of Explainability Risk"@en ;
+    rdfs:comment """The LLM cannot provide a genuine account of why it produced 
+    a particular output. Post-hoc explanations generated by the model are 
+    themselves predicted text, not a faithful trace of the model's internal 
+    computation. This structural opacity prevents compliance with the right to 
+    reasoned decisions under Article 41 of the EU Charter."""@en ;
+    skos:broader fria:LLMSpecificFundamentalRightsRisk ;
+    rdfs:isDefinedBy fria: .
+
+#  Risk 4: Automation Bias 
+
+fria:AutomationBiasRisk a owl:Class ;
+    rdfs:subClassOf fria:LLMSpecificFundamentalRightsRisk ;
+    rdfs:label "Automation Bias Risk"@en ;
+    rdfs:comment """Human reviewers placed in a human-in-the-loop oversight role 
+    tend to over-trust LLM outputs due to their fluency, length, and apparent 
+    authority, effectively reducing oversight to a rubber stamp. This phenomenon 
+    is well-documented in human factors research and is exacerbated in high-workload 
+    public sector environments. It renders formal human oversight provisions 
+    legally present but practically absent."""@en ;
+    skos:broader fria:LLMSpecificFundamentalRightsRisk ;
+    rdfs:isDefinedBy fria: .
+
+
+
+#  Risk 5: Training Data Privacy 
+
+fria:TrainingDataPrivacyRisk a owl:Class ;
+    rdfs:subClassOf fria:LLMSpecificFundamentalRightsRisk ;
+    rdfs:label "Training Data Privacy Leakage Risk"@en ;
+    rdfs:comment """The LLM may memorise and reproduce specific personal information 
+    present in its training data, including names, addresses, medical details, or 
+    legal case information. Unlike a database record, training data cannot be deleted 
+    from model parameters without full retraining, making the right to erasure under 
+    GDPR practically unenforceable for information encoded in LLM weights."""@en ;
+    skos:broader fria:LLMSpecificFundamentalRightsRisk ;
+    rdfs:isDefinedBy fria: .
+
+#  Risk 6: Prompt Injection 
+
+fria:PromptInjectionRisk a owl:Class ;
+    rdfs:subClassOf fria:LLMSpecificFundamentalRightsRisk ;
+    rdfs:label "Prompt Injection and Adversarial Manipulation Risk"@en ;
+    rdfs:comment """Malicious actors can embed hidden instructions within 
+    user-submitted content, application forms, translated documents, CVs, causing the LLM to override its safety constraints and behave in unintended ways.
+    This is particularly dangerous in public sector systems where the LLM processes 
+    documents submitted by members of the public."""@en ;
+    skos:broader fria:LLMSpecificFundamentalRightsRisk ;
+    rdfs:isDefinedBy fria: .
+
+#  Risk 7: Profiling 
+
+fria:ProfilingRisk a owl:Class ;
+    rdfs:subClassOf fria:LLMSpecificFundamentalRightsRisk ;
+    rdfs:label "Disproportionate Profiling and Scoring Risk"@en ;
+    rdfs:comment """When LLMs are used for risk scoring, ranking, or categorising 
+    individuals, they may create unfair profiles using proxy variables that correlate 
+    with protected characteristics, vocabulary patterns, writing style, sentence 
+    structure, producing discriminatory outcomes without explicitly using protected 
+    attributes. The use of a person as a data point for risk scoring is also an 
+    intrinsic challenge to human dignity."""@en ;
+    skos:broader fria:LLMSpecificFundamentalRightsRisk ;
+    rdfs:isDefinedBy fria: .
+
+
+#  Risk 8: False Authority 
+
+fria:FalseAuthorityRisk a owl:Class ;
+    rdfs:subClassOf fria:LLMSpecificFundamentalRightsRisk ;
+    rdfs:label "False Authority and Overconfidence Risk"@en ;
+    rdfs:comment """LLM outputs are written in fluent, formal, authoritative 
+    language regardless of their accuracy, leading users to attribute expert status 
+    to outputs that may be entirely fabricated. The model cannot reliably signal 
+    its own uncertainty. In legal and administrative contexts this can cause 
+    irreversible harm, missed deadlines, waived rights, unlawful decisions 
+    made on false legal information."""@en ;
+    skos:broader fria:LLMSpecificFundamentalRightsRisk ;
+    rdfs:isDefinedBy fria: .
+
+#  Risk 9: Contextual Blindness 
+
+fria:ContextualBlindnessRisk a owl:Class ;
+    rdfs:subClassOf fria:LLMSpecificFundamentalRightsRisk ;
+    rdfs:label "Contextual Blindness and Generalisation Risk"@en ;
+    rdfs:comment """LLMs trained on general internet data lack knowledge of 
+    jurisdiction-specific legislation, local institutional policies, and 
+    domain-specific administrative procedures. When deployed in specific national 
+    or institutional contexts without proper grounding, they apply general patterns 
+    where precise local rules apply, producing outputs that are plausible in 
+    appearance but incorrect in fact."""@en ;
+    skos:broader fria:LLMSpecificFundamentalRightsRisk ;
+    rdfs:isDefinedBy fria: .
+
+#  Risk 10: Digital Exclusion 
+
+fria:DigitalExclusionRisk a owl:Class ;
+    rdfs:subClassOf fria:LLMSpecificFundamentalRightsRisk ;
+    rdfs:label "Digital Exclusion and Unequal Access Risk"@en ;
+    rdfs:comment """LLM-mediated interfaces favour users with strong digital 
+    literacy and fluent written language skills. Elderly people, people with 
+    cognitive disabilities, individuals with limited literacy, and recent migrants 
+    may be unable to interact effectively with LLM-based public service interfaces, 
+    creating new barriers to essential services and constituting indirect 
+    discrimination based on protected characteristics."""@en ;
+    skos:broader fria:LLMSpecificFundamentalRightsRisk ;
+    rdfs:isDefinedBy fria: .
+
+#  Risk 11: Accountability Gap 
+
+fria:AccountabilityRisk a owl:Class ;
+    rdfs:subClassOf fria:LLMSpecificFundamentalRightsRisk ;
+    rdfs:label "Accountability Gap Risk"@en ;
+    rdfs:comment """The long chain of responsibility from GPAI provider to HRAI 
+    provider to deployer to caseworker creates a diffusion of accountability. When 
+    an LLM contributes to a harmful decision, each party can attribute responsibility 
+    to another. Without clear documented responsibility assignment and audit logs, 
+    affected individuals cannot exercise their right to an effective remedy because 
+    they cannot identify who is legally responsible for the decision."""@en ;
+    skos:broader fria:LLMSpecificFundamentalRightsRisk ;
+    rdfs:isDefinedBy fria: .
+
+#  Risk 12: Democracy Concentration 
+
+
+fria:DemocracyConcentrationRisk a owl:Class ;
+    rdfs:subClassOf fria:FundamentalRightsRisk ;
+    rdfs:label "Democratic Concentration and Rule of Law Risk"@en ;
+    rdfs:comment """When a small number of privately-owned LLMs become the 
+    infrastructure for public sector decision-making at scale, power over 
+    democratic governance concentrates in unaccountable private hands. The values, 
+    cultural assumptions, and biases embedded in those models propagate through 
+    welfare, justice, education, and asylum systems across multiple jurisdictions, 
+    undermining democratic accountability and the rule of law. This is a systemic 
+    risk assessed at the level of governance rather than individual decisions, 
+    as required by the HUDERIA framework."""@en ;
+    skos:broader fria:FundamentalRightsRisk ;
+    rdfs:isDefinedBy fria: .
+
+
+# SECTION 4: Mitigation measure classes
+# Extends dpv:RiskMitigationMeasure
+#
+# A mitigation measure is whatever action a deployer takes to reduce a risk -
+# "have a human double-check every output," say. Article 27(f) requires the
+# FRIA to describe what happens if a risk materialises, and these 6 classes
+# are the vocabulary for answering that.
+#
+# fria:hasMitigationMeasure (Section 5) links a risk instance to the measures
+# addressing it - that's what makes the Article 27(f) risk-to-mitigation
+# traceability actually expressible here, rather than two disconnected lists.
+ 
+
+fria:HumanInTheLoopReview a owl:Class ;
+    rdfs:subClassOf dpv:RiskMitigationMeasure ;
+    rdfs:label "Human-in-the-Loop Review"@en ;
+    rdfs:comment """A mitigation measure requiring that a qualified human reviewer 
+    examines and approves every LLM output before it can influence a decision 
+    affecting a natural person. Distinct from human-on-the-loop oversight, which 
+    only requires the ability to intervene."""@en ;
+    rdfs:isDefinedBy fria: .
+
+
+
+fria:RetrievalAugmentedGeneration a owl:Class ;
+    rdfs:subClassOf dpv:RiskMitigationMeasure ;
+    rdfs:label "Retrieval-Augmented Generation"@en ;
+    rdfs:comment """A technical mitigation connecting the LLM to a verified 
+    knowledge base of legal and regulatory documents, constraining outputs to 
+    retrievable factual content rather than generated text. Reduces hallucination 
+    risk and contextual blindness risk."""@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:BiasAuditing a owl:Class ;
+    rdfs:subClassOf dpv:RiskMitigationMeasure ;
+    rdfs:label "Bias Auditing"@en ;
+    rdfs:comment """Regular systematic testing of LLM outputs across demographic 
+    groups to detect disparate impact. Includes pre-deployment bias evaluation and 
+    ongoing post-deployment monitoring with demographic disaggregation of outcomes."""@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:OutputLogging a owl:Class ;
+    rdfs:subClassOf dpv:RiskMitigationMeasure ;
+    rdfs:label "Output Logging and Audit Trail"@en ;
+    rdfs:comment """Automatic logging of all LLM outputs that contribute to 
+    decisions, as required by Article 12 of the EU AI Act. Enables post-hoc 
+    accountability and supports the right to an effective remedy."""@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:AlternativeAccessChannel a owl:Class ;
+    rdfs:subClassOf dpv:RiskMitigationMeasure ;
+    rdfs:label "Alternative Non-LLM Access Channel"@en ;
+    rdfs:comment """Maintaining non-LLM access pathways (telephone, in-person, 
+    paper) alongside LLM-mediated interfaces to mitigate digital exclusion risk 
+    for individuals who cannot engage effectively with LLM interfaces."""@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:AppealMechanism a owl:Class ;
+    rdfs:subClassOf dpv:RiskMitigationMeasure ;
+    rdfs:label "Complaint and Appeal Mechanism"@en ;
+    rdfs:comment """A documented procedure enabling affected persons to challenge 
+    AI-assisted decisions, as required by Article 27(f) of the EU AI Act. 
+    Supports the right to an effective remedy under Article 47 of the EU Charter."""@en ;
+    rdfs:isDefinedBy fria: .
+
+ 
+# SECTION 5: Properties
+# New properties this ontology adds where DPV has no equivalent
+#
+# owl:ObjectProperty is used when the value should come from a fixed,
+# checkable list (another risk, a Charter right, a Section 7 concept);
+# owl:DatatypeProperty when the value is genuinely free text, a boolean,
+# a date, or a citation link.
+ 
+
+
+fria:hasFundamentalRightsRisk a owl:ObjectProperty ;
+    rdfs:subPropertyOf dpv:hasRisk ;
+    rdfs:label "has fundamental rights risk"@en ;
+    rdfs:comment """Links a Large Language Model or AI system to a documented
+    fundamental rights risk. This is the primary new property added by this
+    ontology to GPAI model card metadata. Declared as a sub-property of DPV's own
+    generic dpv:hasRisk relation (rather than a standalone property) so that any
+    tool or reasoner that already understands dpv:hasRisk recognises this as a
+    risk link, while the domain/range here keep it specific to LLMs and
+    fundamental rights risks. Answers CQ-D1."""@en ;
+    rdfs:domain fria:LargeLanguageModel ;
+    rdfs:range fria:FundamentalRightsRisk ;
+    rdfs:isDefinedBy fria: .
+
+fria:hasMitigationMeasure a owl:ObjectProperty ;
+    rdfs:subPropertyOf dpv:isMitigatedByMeasure ;
+    rdfs:label "has mitigation measure"@en ;
+    rdfs:comment """Links a documented fundamental rights risk to the specific
+    mitigation measure(s) (Section 4) that address it. This is the property that
+    provides risk-to-mitigation traceability for an Article 27(f) FRIA - i.e. it
+    is what lets a reader or query answer "which mitigation fixes which risk",
+    rather than leaving risks and mitigations as two disconnected lists. Declared
+    as a sub-property of DPV's own dpv:isMitigatedByMeasure relation (domain
+    dpv:Risk, range dpv:RiskMitigationMeasure) rather than inventing a parallel
+    mechanism, with its domain narrowed to fria:FundamentalRightsRisk for use
+    within this vocabulary. A risk may have zero, one, or several mitigation
+    measures; a single measure may also mitigate several risks. Answers CQ-F1."""@en ;
+    rdfs:domain fria:FundamentalRightsRisk ;
+    rdfs:range dpv:RiskMitigationMeasure ;
+    rdfs:isDefinedBy fria: .
+
+fria:affectsRight a owl:ObjectProperty ;
+    rdfs:label "affects fundamental right"@en ;
+    rdfs:comment """Links a specific fundamental rights risk to the EU Charter
+    right(s) it threatens. Uses URIs from the W3C/DPV EU Rights vocabulary
+    (https://w3c.github.io/dpv/2.2/legal/eu/rights/). Answers CQ-D2."""@en ;
+    rdfs:domain fria:FundamentalRightsRisk ;
+    rdfs:range eu-rights:EUFundamentalRight ;
+    rdfs:isDefinedBy fria: .
+
+
+
+fria:relevantForAnnexIII a owl:ObjectProperty ;
+    rdfs:label "relevant for Annex III category"@en ;
+    rdfs:comment """Links a fundamental rights risk to the specific Annex III 
+    high-risk categories where that risk is most relevant. Supports the deployer 
+    in filtering risks to those applicable to their specific context."""@en ;
+    rdfs:domain fria:FundamentalRightsRisk ;
+    rdfs:range fria:AnnexIIICategory ;
+    rdfs:isDefinedBy fria: .
+
+fria:hasRiskReversibility a owl:ObjectProperty ;
+    rdfs:label "risk reversibility"@en ;
+    rdfs:comment """Whether the harm caused by this risk can be undone after
+    materialisation. Range is the fria:RiskReversibilityLevel concept scheme (Section 7):
+    fria:Reversible, fria:PartiallyReversible, fria:Irreversible. Irreversible harms
+    require heightened safeguards. Answers CQ-D5 (FRIA wizard question 39)."""@en ;
+    rdfs:domain fria:FundamentalRightsRisk ;
+    rdfs:range fria:RiskReversibilityLevel ;
+    rdfs:isDefinedBy fria: .
+
+fria:hasEvidenceSource a owl:DatatypeProperty ;
+    rdfs:label "evidence source"@en ;
+    rdfs:comment """A URI or citation for the academic, regulatory, or empirical 
+    source that documents this risk. Ensures every risk in the model card is 
+    grounded in verifiable evidence rather than asserted without foundation."""@en ;
+    rdfs:domain fria:FundamentalRightsRisk ;
+    rdfs:range xsd:anyURI ;
+    rdfs:isDefinedBy fria: .
+
+fria:hasCumulativeRisk a owl:DatatypeProperty ;
+    rdfs:label "cumulative or systemic risk"@en ;
+    rdfs:comment """Whether this risk can combine with other risks to produce
+    larger systemic harm not apparent from examining each risk individually.
+    Answers CQ-D8 (FRIA wizard question 65). Relevant to HUDERIA governance assessment."""@en ;
+    rdfs:domain fria:FundamentalRightsRisk ;
+    rdfs:range xsd:boolean ;
+    rdfs:isDefinedBy fria: .
+
+
+fria:affectsGroup a owl:ObjectProperty ;
+    rdfs:label "affected group"@en ;
+    rdfs:comment """The categories of natural persons most at risk from this
+    specific fundamental rights risk. Answers Article 27(c) requirement to identify
+    categories of affected persons. Multiple values permitted. Answers CQ-C1
+    (which categories of natural persons are affected) and, via the
+    fria:AffectedGroupScheme controlled vocabulary (Section 7.13), CQ-C2 (which
+    vulnerable groups are among them).
+
+    Originally an owl:DatatypeProperty with range xsd:string. Free text meant "migrants",
+    "Migrants", and "people who are migrants" were three unrelated values to a machine,
+    so nothing could aggregate or query affected groups across risks or model cards.
+    Reworked here to an owl:ObjectProperty with range fria:AffectedGroupScheme
+    (Section 7.13), following the same controlled-vocabulary pattern as every other
+    enumerated property in this ontology (see the Section 7 header note).
+
+    DPV's own dpv:DataSubject was considered as the range instead, but is the wrong fit
+    for most values of this property: DPV defines a data subject as "the individual (or
+    category of individuals) whose personal data is being processed" - a data-protection
+    framing tied to personal data processing. Most FRIA-relevant groups here are not
+    picked out by whether their personal data is processed, but by whether they are
+    subjected to the AI system's use and its decisions (e.g. asylum applicants triaged
+    by an LLM, whether or not the triage step itself processes their personal data).
+    That is exactly what the AI Risk Ontology's airo:AISubject class is defined for: "an
+    entity that is subject to or impacted by the use of AI." fria:AffectedGroupScheme is
+    therefore declared rdfs:subClassOf airo:AISubject, not dpv:DataSubject, and its
+    members inherit that. airo:AISubject itself remains a valid value of this property
+    for the generic case (e.g. "all persons subject to AI-assisted decisions") where no
+    narrower fria: subgroup applies.
+
+    The one documented risk in this ontology that IS genuinely about personal data
+    processing - Training Data Privacy Leakage Risk, where the affected group is anyone
+    whose personal data appeared in the training corpus - is modelled as
+    fria:TrainingDataSubjects, which is rdfs:subClassOf BOTH fria:AffectedGroupScheme and
+    dpv:DataSubject. That is deliberate: it is the one place in this property's value
+    space where DPV's data-subject framing is the correct one, precisely because the harm
+    in that case does turn on personal data having been processed, not merely on being
+    subject to an AI-assisted decision."""@en ;
+    rdfs:domain fria:FundamentalRightsRisk ;
+    rdfs:range fria:AffectedGroupScheme ;
+    rdfs:isDefinedBy fria: .
+
+fria:requiresFRIA a owl:DatatypeProperty ;
+    rdfs:label "requires FRIA"@en ;
+    rdfs:comment """Machine-readable flag indicating whether deployment of this 
+    model in the specified context legally requires a Fundamental Rights Impact 
+    Assessment under Article 27 of the EU AI Act."""@en ;
+    rdfs:domain fria:HighRiskAIDeployment ;
+    rdfs:range xsd:boolean ;
+    rdfs:isDefinedBy fria: .
+
+
+
+fria:requiredOversightLevel a owl:ObjectProperty ;
+    rdfs:label "required human oversight level"@en ;
+    rdfs:comment """The level of human oversight required before LLM outputs
+    can influence decisions. Range is the fria:HumanOversightLevel concept scheme
+    (Section 7): fria:FullyAutomatedOversight (prohibited for most Annex III uses),
+    fria:HumanOnTheLoopOversight (human can intervene), fria:HumanInTheLoopOversight
+    (human must approve every output). Answers CQ-F3 (FRIA wizard question 14) and
+    Article 14 AI Act requirement."""@en ;
+    rdfs:domain fria:HighRiskAIDeployment ;
+    rdfs:range fria:HumanOversightLevel ;
+    rdfs:isDefinedBy fria: .
+
+fria:hasPermittedUseCase a owl:ObjectProperty ;
+    rdfs:label "has permitted use case"@en ;
+    rdfs:comment """Links an LLM to an Annex III category in which it is explicitly
+    permitted to be deployed. Required by the EU Commission High-Risk AI
+    Classification Guidelines (May 2026) which mandate that GPAI models explicitly
+    state permitted and prohibited uses. Together with fria:hasProhibitedUseCase,
+    answers CQ-A7."""@en ;
+    rdfs:domain fria:LargeLanguageModel ;
+    rdfs:range fria:AnnexIIICategory ;
+    rdfs:isDefinedBy fria: .
+
+fria:hasProhibitedUseCase a owl:ObjectProperty ;
+    rdfs:label "has prohibited use case"@en ;
+    rdfs:comment """Links an LLM to an Annex III category or context in which
+    it is explicitly prohibited from deployment. Required by the EU Commission
+    High-Risk AI Classification Guidelines (May 2026). Together with
+    fria:hasPermittedUseCase, answers CQ-A7."""@en ;
+    rdfs:domain fria:LargeLanguageModel ;
+    rdfs:range fria:AnnexIIICategory ;
+    rdfs:isDefinedBy fria: .
+
+fria:hasHallucinationRate a owl:ObjectProperty ;
+    rdfs:label "hallucination rate"@en ;
+    rdfs:comment """A documented assessment of how frequently this LLM generates
+    false information in general use. Range is the fria:HallucinationRateLevel concept
+    scheme (Section 7): fria:LowHallucinationRate, fria:MediumHallucinationRate,
+    fria:HighHallucinationRate, fria:VeryHighHallucinationRate. This field does not
+    currently exist in any model card standard and is a key new contribution of this
+    ontology."""@en ;
+    rdfs:domain fria:LargeLanguageModel ;
+    rdfs:range fria:HallucinationRateLevel ;
+    rdfs:isDefinedBy fria: .
+
+fria:hasExplainabilityLevel a owl:ObjectProperty ;
+    rdfs:label "explainability level"@en ;
+    rdfs:comment """An honest assessment of whether and to what degree this LLM
+    can explain its reasoning. Most LLMs have level fria:NoExplainability, they
+    cannot provide genuine explanations. Range is the fria:ExplainabilityLevelScheme
+    concept scheme (Section 7): fria:NoExplainability, fria:LimitedExplainability,
+    fria:PartialExplainability, fria:FullExplainability. Relevant to Article 41 CFR
+    right to reasoned decisions."""@en ;
+    rdfs:domain fria:LargeLanguageModel ;
+    rdfs:range fria:ExplainabilityLevelScheme ;
+    rdfs:isDefinedBy fria: .
+
+
+
+fria:hasOverconfidenceTendency a owl:ObjectProperty ;
+    rdfs:label "overconfidence tendency"@en ;
+    rdfs:comment """Whether this LLM tends to express false certainty, producing
+    wrong answers in confident, authoritative language without flagging uncertainty.
+    Relevant to the False Authority Risk. Range is the fria:OverconfidenceTendencyLevel
+    concept scheme (Section 7): fria:LowOverconfidence, fria:MediumOverconfidence,
+    fria:HighOverconfidence, fria:VeryHighOverconfidence."""@en ;
+    rdfs:domain fria:LargeLanguageModel ;
+    rdfs:range fria:OverconfidenceTendencyLevel ;
+    rdfs:isDefinedBy fria: .
+
+fria:hasProxyVariables a owl:DatatypeProperty ;
+    rdfs:label "proxy variables present"@en ;
+    rdfs:comment """Whether the training data contains variables that correlate 
+    with protected characteristics even when those characteristics are not 
+    explicitly used. Answers FRIA question 31. This field does not exist in 
+    any current model card standard."""@en ;
+    rdfs:domain fria:LargeLanguageModel ;
+    rdfs:range xsd:boolean ;
+    rdfs:isDefinedBy fria: .
+
+fria:hasFRIAReadinessLevel a owl:DatatypeProperty ;
+    rdfs:label "FRIA readiness level"@en ;
+    rdfs:comment """An assessment of how complete this model card is with respect 
+    to the information required for an Article 27 FRIA. Accepted values: 
+    'none', 'minimal', 'partial', 'substantial', 'complete'."""@en ;
+    rdfs:domain fria:GPAIModelCard ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy fria: .
+
+fria:usesModel a owl:ObjectProperty ;
+    rdfs:label "uses model"@en ;
+    rdfs:comment "Links a high-risk AI deployment to the underlying LLM it uses. Together with fria:HighRiskAIDeployment, answers CQ-A1."@en ;
+    rdfs:domain fria:HighRiskAIDeployment ;
+    rdfs:range fria:LargeLanguageModel ;
+    rdfs:isDefinedBy fria: .
+
+fria:hasModelCard a owl:ObjectProperty ;
+    rdfs:label "has model card"@en ;
+    rdfs:comment "Links an LLM to its GPAI model card documentation."@en ;
+    rdfs:domain fria:LargeLanguageModel ;
+    rdfs:range fria:GPAIModelCard ;
+    rdfs:isDefinedBy fria: .
+
+fria:fallsUnderAnnexIII a owl:ObjectProperty ;
+    rdfs:label "falls under Annex III category"@en ;
+    rdfs:comment "Links a high-risk deployment to its applicable Annex III category. Answers CQ-A3."@en ;
+    rdfs:domain fria:HighRiskAIDeployment ;
+    rdfs:range fria:AnnexIIICategory ;
+    rdfs:isDefinedBy fria: .
+
+
+
+
+fria:hasDeployment a owl:ObjectProperty ;
+    rdfs:label "has deployment"@en ;
+    rdfs:comment """Links the abstract regulatory category eu-aiact:HighRiskAISystem to
+    fria:HighRiskAIDeployment, this ontology's representation of a concrete, situated
+    instance of deployment of such a system."""@en ;
+    rdfs:domain eu-aiact:HighRiskAISystem ;
+    rdfs:range fria:HighRiskAIDeployment ;
+    rdfs:isDefinedBy fria: .
+
+ 
+# SECTION 6: Properties added for competency question coverage
+# Satisfies CQs A2, A4, A5, A6, B1, B2, B3, B4, B5, C3, D7, G1, G2, G3, G4, G5, G6
+#
+# Each property below exists to store the answer to one competency question
+# from the dissertation's CQ list (e.g. CQ-A2: is the deployer a public
+# authority?), grouped A/B/C/... by which part of a FRIA they fill in. Most
+# are plain boolean flags rather than Section 7 concept schemes - with only
+# two possible answers there's no typo-vs-valid-value problem to guard
+# against the way there is for something like oversight level.
+ 
+
+#  Group A: System Identity and Legal Basis 
+
+fria:isPublicAuthorityDeployer a owl:DatatypeProperty ;
+    rdfs:label "is public authority deployer"@en ;
+    rdfs:comment """Boolean flag indicating whether the deployer is a public authority
+    or is acting on behalf of one within the meaning of EU administrative law. This is
+    legally decisive: Article 27 requires a FRIA only when the deployer is a public
+    authority or acting on its behalf. A private entity deploying the same system has
+    different obligations. Answers CQ-A2."""@en ;
+    rdfs:domain fria:HighRiskAIDeployment ;
+    rdfs:range xsd:boolean ;
+    rdfs:isDefinedBy fria: .
+
+fria:deploymentAdaptationType a owl:ObjectProperty ;
+    rdfs:label "deployment adaptation type"@en ;
+    rdfs:comment """How the upstream LLM has been adapted for this specific deployment.
+    Range is the fria:AdaptationTypeScheme concept scheme (Section 7):
+    fria:OffTheShelfAdaptation, fria:FineTunedAdaptation, fria:PromptEngineeredAdaptation,
+    fria:RAGAdaptation, fria:HybridAdaptation. The adaptation type directly affects which
+    risks are amplified or attenuated. Answers CQ-A4."""@en ;
+    rdfs:domain fria:HighRiskAIDeployment ;
+    rdfs:range fria:AdaptationTypeScheme ;
+    rdfs:isDefinedBy fria: .
+
+fria:hasLegalBasis a owl:ObjectProperty ;
+    rdfs:subPropertyOf dpv:hasLegalBasis ;
+    rdfs:label "has legal basis"@en ;
+    rdfs:comment """The legal basis under EU or national law that authorises both the
+    deployment of the AI system and the processing of personal data in this specific
+    public-sector context. Reuses dpv:LegalBasis as the range. Answers CQ-A5."""@en ;
+    rdfs:domain fria:HighRiskAIDeployment ;
+    rdfs:range dpv:LegalBasis ;
+    rdfs:isDefinedBy fria: .
+
+fria:isAINecessary a owl:DatatypeProperty ;
+    rdfs:label "is AI necessary"@en ;
+    rdfs:comment """Boolean flag indicating whether the deployer has assessed that this
+    process cannot reasonably be carried out by non-AI means, i.e. that using an AI
+    system here is necessary and proportionate rather than merely convenient. Article
+    27 of the EU AI Act does not itself impose a necessity test, but this mirrors the
+    necessity-and-proportionality assessment required for GDPR Data Protection Impact
+    Assessments (Article 35(7)(b) GDPR) and the general EU law proportionality
+    principle (Article 52(1) EU Charter of Fundamental Rights): deploying a high-risk
+    AI system where it is not necessary is difficult to justify. Answers CQ-A6."""@en ;
+    rdfs:domain fria:HighRiskAIDeployment ;
+    rdfs:range xsd:boolean ;
+    rdfs:isDefinedBy fria: .
+
+fria:hasResponsibleContact a owl:ObjectProperty ;
+    rdfs:label "has responsible contact"@en ;
+    rdfs:comment """The named individual accountable for this specific deployment (e.g.
+    the system owner), modelled as a vcard:Individual for consistency with this
+    ontology's own dcat:contactPoint metadata (see the ontology header). This is
+    distinct from that header's contact point, which identifies the maintainer of
+    this vocabulary, not the owner of any particular deployment. Answers CQ-G3."""@en ;
+    rdfs:domain fria:HighRiskAIDeployment ;
+    rdfs:range vcard:Individual ;
+    rdfs:isDefinedBy fria: .
+
+#  Group B: Deployment Process
+
+fria:supportsDecision a owl:DatatypeProperty ;
+    rdfs:label "supports decision"@en ;
+    rdfs:comment """A plain-language description of the specific administrative decision,
+    action, or output that the AI system supports or automates in this deployment.
+    Answers CQ-B1."""@en ;
+    rdfs:domain fria:HighRiskAIDeployment ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy fria: .
+
+fria:deploymentStartDate a owl:DatatypeProperty ;
+    rdfs:label "deployment start date"@en ;
+    rdfs:comment "The date on which this specific AI deployment began or is planned to begin. Answers CQ-B2."@en ;
+    rdfs:domain fria:HighRiskAIDeployment ;
+    rdfs:range xsd:date ;
+    rdfs:isDefinedBy fria: .
+
+
+
+fria:deploymentEndDate a owl:DatatypeProperty ;
+    rdfs:label "deployment end date"@en ;
+    rdfs:comment """The date on which this specific AI deployment is scheduled to end, or
+    to be reassessed, if one has been decided. Left unspecified for a deployment with no
+    planned end date. Together with fria:deploymentStartDate, answers Article 27(1)(b)
+    EU AI Act's requirement to describe 'the period of time within which... each
+    high-risk AI system is intended to be used' - and, together, CQ-B2."""@en ;
+    rdfs:domain fria:HighRiskAIDeployment ;
+    rdfs:range xsd:date ;
+    rdfs:isDefinedBy fria: .
+
+fria:deploymentFrequency a owl:ObjectProperty ;
+    rdfs:label "deployment frequency"@en ;
+    rdfs:comment """How frequently the AI system is invoked in this deployment.
+    Range is the fria:DeploymentFrequencyLevel concept scheme (Section 7):
+    fria:PerCaseDecisionFrequency, fria:DailyFrequency, fria:BatchWeeklyFrequency,
+    fria:ContinuousFrequency. Answers CQ-B2."""@en ;
+    rdfs:domain fria:HighRiskAIDeployment ;
+    rdfs:range fria:DeploymentFrequencyLevel ;
+    rdfs:isDefinedBy fria: .
+
+fria:canTriggerLegalConsequences a owl:DatatypeProperty ;
+    rdfs:label "can trigger legal consequences"@en ;
+    rdfs:comment """Boolean flag indicating whether the AI system's output can directly
+    trigger legal consequences for affected individuals, including denial of benefits,
+    sanctions, or rejection of asylum claims. Answers CQ-B3."""@en ;
+    rdfs:domain fria:HighRiskAIDeployment ;
+    rdfs:range xsd:boolean ;
+    rdfs:isDefinedBy fria: .
+
+fria:decisionStage a owl:ObjectProperty ;
+    rdfs:label "decision stage"@en ;
+    rdfs:comment """The stage of the administrative process at which the AI system
+    intervenes. Range is the fria:DecisionStageLevel concept scheme (Section 7):
+    fria:TriageStage, fria:InitialAssessmentStage, fria:RecommendationStage,
+    fria:FinalDecisionStage. Answers CQ-B4."""@en ;
+    rdfs:domain fria:HighRiskAIDeployment ;
+    rdfs:range fria:DecisionStageLevel ;
+    rdfs:isDefinedBy fria: .
+
+#  Group C: Affected Persons 
+
+fria:childrenInvolved a owl:DatatypeProperty ;
+    rdfs:label "children involved"@en ;
+    rdfs:comment """Boolean flag indicating whether decisions produced by this deployment
+    affect minors. Children are specially protected under Article 24 of the EU Charter.
+    Answers CQ-C3."""@en ;
+    rdfs:domain fria:HighRiskAIDeployment ;
+    rdfs:range xsd:boolean ;
+    rdfs:isDefinedBy fria: .
+
+fria:hasAIDisclosureToAffectedPersons a owl:DatatypeProperty ;
+    rdfs:label "has AI disclosure to affected persons"@en ;
+    rdfs:comment """Boolean flag indicating whether affected individuals are informed
+    that an AI system contributed to the outcome affecting them. Required by Article
+    26(11) of the EU AI Act: deployers of Annex III high-risk AI systems that make or
+    assist in making decisions related to natural persons must inform those persons
+    that they are subject to the use of the system (corrected 2026-07-16 from an
+    earlier, imprecise reference to Article 13, which governs provider-to-deployer
+    transparency, not deployer-to-affected-person disclosure)."""@en ;
+    rdfs:domain fria:HighRiskAIDeployment ;
+    rdfs:range xsd:boolean ;
+    rdfs:isDefinedBy fria: .
+
+fria:hasNonAIAlternative a owl:DatatypeProperty ;
+    rdfs:label "has non-AI alternative"@en ;
+    rdfs:comment """Boolean flag indicating whether affected persons who cannot interact
+    with the LLM-based system have access to an equivalent non-AI pathway. Absence may
+    constitute indirect discrimination based on disability or digital literacy.
+    Answers CQ-B5."""@en ;
+    rdfs:domain fria:HighRiskAIDeployment ;
+    rdfs:range xsd:boolean ;
+    rdfs:isDefinedBy fria: .
+
+#  Group D: Rights Impact Characterisation 
+
+fria:impactDirectness a owl:ObjectProperty ;
+    rdfs:label "impact directness"@en ;
+    rdfs:comment """Whether the fundamental rights impact is direct (the AI output
+    itself causes the harm) or indirect (harm arises through an intermediate step).
+    Range is the fria:ImpactDirectnessScheme concept scheme (Section 7):
+    fria:DirectImpact, fria:IndirectImpact."""@en ;
+    rdfs:domain fria:FundamentalRightsRisk ;
+    rdfs:range fria:ImpactDirectnessScheme ;
+    rdfs:isDefinedBy fria: .
+
+fria:impactIntentionality a owl:ObjectProperty ;
+    rdfs:label "impact intentionality"@en ;
+    rdfs:comment """Whether the fundamental rights impact is intentional or incidental.
+    Range is the fria:ImpactIntentionalityScheme concept scheme (Section 7):
+    fria:IntentionalImpact, fria:IncidentalImpact. Most LLM fundamental rights harms
+    are incidental."""@en ;
+    rdfs:domain fria:FundamentalRightsRisk ;
+    rdfs:range fria:ImpactIntentionalityScheme ;
+    rdfs:isDefinedBy fria: .
+
+fria:hasAppealMechanism a owl:DatatypeProperty ;
+    rdfs:label "has appeal mechanism"@en ;
+    rdfs:comment """Boolean flag indicating whether a formal appeal or complaint
+    procedure is implemented and accessible to affected persons. Required by
+    Article 27(f) EU AI Act and Article 47 EU Charter. Answers CQ-G1."""@en ;
+    rdfs:domain fria:HighRiskAIDeployment ;
+    rdfs:range xsd:boolean ;
+    rdfs:isDefinedBy fria: .
+
+fria:impactDuration a owl:ObjectProperty ;
+    rdfs:label "impact duration"@en ;
+    rdfs:comment """How long the fundamental rights harm is expected to persist.
+    Range is the fria:ImpactDurationLevel concept scheme (Section 7):
+    fria:MomentaryDuration, fria:ShortTermDuration, fria:MediumTermDuration,
+    fria:LongTermDuration, fria:PermanentDuration. Answers CQ-D7."""@en ;
+    rdfs:domain fria:FundamentalRightsRisk ;
+    rdfs:range fria:ImpactDurationLevel ;
+    rdfs:isDefinedBy fria: .
+
+fria:impactScale a owl:ObjectProperty ;
+    rdfs:label "impact scale"@en ;
+    rdfs:comment """Estimated number of individuals affected if this risk materialises.
+    Range is the fria:ImpactScaleLevel concept scheme (Section 7): fria:IndividualScale,
+    fria:SmallGroupScale (under 100), fria:LargeGroupScale (100-10000),
+    fria:PopulationScale (over 10000). Answers CQ-D7."""@en ;
+    rdfs:domain fria:FundamentalRightsRisk ;
+    rdfs:range fria:ImpactScaleLevel ;
+    rdfs:isDefinedBy fria: .
+
+#  Group F: Training Data Documentation 
+
+fria:hasTrainingDataSource a owl:DatatypeProperty ;
+    rdfs:label "has training data source"@en ;
+    rdfs:comment """A reference to the sources or datasets used in the LLM training
+    corpus as documented in the GPAI model card. Required for jurisdiction-specific
+    risk assessment and copyright compliance verification."""@en ;
+    rdfs:domain fria:LargeLanguageModel ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy fria: .
+
+
+#  Group G: Governance and Oversight
+
+fria:nextReviewDate a owl:DatatypeProperty ;
+    rdfs:label "next review date"@en ;
+    rdfs:comment """The date on which this FRIA is scheduled for its next periodic
+    review, so the assessment does not become stale as the deployment or its risk
+    profile changes. Analogous to the review obligation for GDPR Data Protection
+    Impact Assessments (Article 35(11) GDPR: a DPIA must be reviewed when the risk
+    represented by the processing changes). Answers CQ-G6."""@en ;
+    rdfs:domain fria:HighRiskAIDeployment ;
+    rdfs:range xsd:date ;
+    rdfs:isDefinedBy fria: .
+
+fria:staffTrainingConducted a owl:DatatypeProperty ;
+    rdfs:label "staff training conducted"@en ;
+    rdfs:comment """Boolean flag indicating whether civil servants using this AI system
+    have received training covering LLM limitations, automation bias, and the requirement
+    to exercise independent professional judgement."""@en ;
+    rdfs:domain fria:HighRiskAIDeployment ;
+    rdfs:range xsd:boolean ;
+    rdfs:isDefinedBy fria: .
+
+fria:hasIndividualExplanationMechanism a owl:DatatypeProperty ;
+    rdfs:label "has individual explanation mechanism"@en ;
+    rdfs:comment """Boolean flag indicating whether affected individuals receive an
+    intelligible, personalised explanation of how the AI system contributed to a
+    specific decision affecting them. Required by Article 86 of the EU AI Act (the
+    right of an affected person to a clear and meaningful explanation of the AI
+    system's role and the main elements of a decision that produces legal effects or
+    similarly significantly affects them) and Article 41 of the EU Charter (right to
+    reasoned administrative decisions) (corrected 2026-07-16 from an earlier, imprecise
+    reference to Article 13, which governs provider-to-deployer transparency, not an
+    affected person's right to an explanation). Answers CQ-G2."""@en ;
+    rdfs:domain fria:HighRiskAIDeployment ;
+    rdfs:range xsd:boolean ;
+    rdfs:isDefinedBy fria: .
+
+fria:hasWithdrawalProcedure a owl:DatatypeProperty ;
+    rdfs:label "has withdrawal procedure"@en ;
+    rdfs:comment """Boolean flag indicating whether a documented procedure exists to
+    pause, suspend, or fully withdraw the AI system if serious fundamental rights risks
+    materialise during deployment. Answers CQ-G4."""@en ;
+    rdfs:domain fria:HighRiskAIDeployment ;
+    rdfs:range xsd:boolean ;
+    rdfs:isDefinedBy fria: .
+
+
+
+fria:hasSystemicEffectMonitoring a owl:DatatypeProperty ;
+    rdfs:label "has systemic effect monitoring"@en ;
+    rdfs:comment """Boolean flag indicating whether the deployment includes ongoing
+    monitoring across the full affected population to detect cumulative discrimination
+    patterns. Requires demographic disaggregation of outcomes and periodic independent
+    review. Answers CQ-G5."""@en ;
+    rdfs:domain fria:HighRiskAIDeployment ;
+    rdfs:range xsd:boolean ;
+    rdfs:isDefinedBy fria: .
+
+
+ 
+# SECTION 7: Controlled vocabularies for enumerated properties
+#
+# DPV's risk module doesn't leave risk:hasSeverity/hasLikelihood as free text
+# with allowed values just stated in a comment - it defines named individuals
+# (risk:HighSeverity, risk:ModerateSeverity...) dual-typed as rdfs:Class,
+# skos:Concept, and the relevant scale class, each with an ordinal rdf:value.
+# That's what makes the values queryable and extensible - a new severity level
+# slots in without touching the property's range.
+#
+# Every enumerated property here that used to be owl:DatatypeProperty/xsd:string
+# with an "Accepted values: ..." comment (hasRiskReversibility,
+# deploymentAdaptationType, deploymentFrequency, decisionStage, impactDirectness,
+# impactIntentionality, impactDuration, impactScale, requiredOversightLevel,
+# hasHallucinationRate, hasExplainabilityLevel, hasOverconfidenceTendency) is
+# reworked below the same way: a skos:ConceptScheme per property, member
+# individuals dual-typed owl:Class/skos:Concept, related with skos:inScheme and
+# skos:broader/narrower so the ordering is machine-readable rather than just
+# written in prose. Each property's range now points at the scheme class
+# instead of xsd:string.
+#
+# The point of doing this instead of plain free text: "irreversible" vs
+# "irreversibel" is a typo nothing would catch as a string, but a value drawn
+# from one of these defined lists gets checked automatically by
+# fria-validation-shapes.ttl. skos:broader/narrower encode the step up/down
+# between choices; rdf:value gives an optional 0.0-1.0 numeric position for
+# sorting Low/Medium/High by number instead of alphabetically.
+ 
+
+#  7.1 Risk Reversibility 
+
+fria:RiskReversibilityLevel a owl:Class , skos:ConceptScheme ;
+    rdfs:label "Risk Reversibility Level"@en ;
+    rdfs:comment "Whether the harm caused by a fundamental rights risk can be undone after it materialises."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:Reversible a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:RiskReversibilityLevel ;
+    skos:inScheme fria:RiskReversibilityLevel ;
+    rdfs:label "Reversible"@en ;
+    rdfs:comment "The harm can be fully corrected once its cause is addressed, with no lasting effect on the person."@en ;
+    rdf:value 0.0 ;
+    skos:narrower fria:PartiallyReversible ;
+    rdfs:isDefinedBy fria: .
+
+fria:PartiallyReversible a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:RiskReversibilityLevel ;
+    skos:inScheme fria:RiskReversibilityLevel ;
+    rdfs:label "Partially Reversible"@en ;
+    rdfs:comment "Some of the harm can be corrected, but part of it persists even after the cause is addressed."@en ;
+    rdf:value 0.5 ;
+    skos:broader fria:Reversible ;
+    skos:narrower fria:Irreversible ;
+    rdfs:isDefinedBy fria: .
+
+fria:Irreversible a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:RiskReversibilityLevel ;
+    skos:inScheme fria:RiskReversibilityLevel ;
+    rdfs:label "Irreversible"@en ;
+    rdfs:comment "The harm cannot be undone once it occurs. Triggers heightened safeguards under this ontology's escalation rules."@en ;
+    rdf:value 1.0 ;
+    skos:broader fria:PartiallyReversible ;
+    rdfs:isDefinedBy fria: .
+
+#  7.2 Human Oversight Level 
+
+
+
+fria:HumanOversightLevel a owl:Class , skos:ConceptScheme ;
+    rdfs:label "Human Oversight Level"@en ;
+    rdfs:comment "The level of human oversight required before an AI system's outputs can influence a decision (Article 14 AI Act)."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:FullyAutomatedOversight a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:HumanOversightLevel ;
+    skos:inScheme fria:HumanOversightLevel ;
+    rdfs:label "Fully Automated"@en ;
+    rdfs:comment "No human review of any output before it influences a decision. Prohibited for most Annex III uses."@en ;
+    rdf:value 0.0 ;
+    skos:narrower fria:HumanOnTheLoopOversight ;
+    rdfs:isDefinedBy fria: .
+
+fria:HumanOnTheLoopOversight a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:HumanOversightLevel ;
+    skos:inScheme fria:HumanOversightLevel ;
+    rdfs:label "Human-on-the-Loop"@en ;
+    rdfs:comment "A human can intervene but does not review every output."@en ;
+    rdf:value 0.5 ;
+    skos:broader fria:FullyAutomatedOversight ;
+    skos:narrower fria:HumanInTheLoopOversight ;
+    rdfs:isDefinedBy fria: .
+
+fria:HumanInTheLoopOversight a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:HumanOversightLevel ;
+    skos:inScheme fria:HumanOversightLevel ;
+    rdfs:label "Human-in-the-Loop"@en ;
+    rdfs:comment "A human must approve every output before it influences a decision."@en ;
+    rdf:value 1.0 ;
+    skos:broader fria:HumanOnTheLoopOversight ;
+    rdfs:isDefinedBy fria: .
+
+
+#  7.3 Deployment Adaptation Type 
+
+fria:AdaptationTypeScheme a owl:Class , skos:ConceptScheme ;
+    rdfs:label "Deployment Adaptation Type Scheme"@en ;
+    rdfs:comment "How an upstream LLM has been adapted for a specific deployment."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:OffTheShelfAdaptation a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:AdaptationTypeScheme ;
+    skos:inScheme fria:AdaptationTypeScheme ;
+    rdfs:label "Off-the-Shelf"@en ;
+    rdfs:comment "No adaptation - the model is used as released by the provider."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:FineTunedAdaptation a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:AdaptationTypeScheme ;
+    skos:inScheme fria:AdaptationTypeScheme ;
+    rdfs:label "Fine-Tuned"@en ;
+    rdfs:comment "The model has been fine-tuned on domain-specific data."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:PromptEngineeredAdaptation a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:AdaptationTypeScheme ;
+    skos:inScheme fria:AdaptationTypeScheme ;
+    rdfs:label "Prompt-Engineered"@en ;
+    rdfs:comment "The model is adapted only through prompting and instructions, not retraining."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:RAGAdaptation a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:AdaptationTypeScheme ;
+    skos:inScheme fria:AdaptationTypeScheme ;
+    rdfs:label "Retrieval-Augmented Generation"@en ;
+    rdfs:comment "The model is grounded against a retrieval source at inference time."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:HybridAdaptation a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:AdaptationTypeScheme ;
+    skos:inScheme fria:AdaptationTypeScheme ;
+    rdfs:label "Hybrid"@en ;
+    rdfs:comment "Multiple adaptation methods are combined (e.g. fine-tuning plus RAG)."@en ;
+    rdfs:isDefinedBy fria: .
+
+#  7.4 Deployment Frequency 
+
+fria:DeploymentFrequencyLevel a owl:Class , skos:ConceptScheme ;
+    rdfs:label "Deployment Frequency Level"@en ;
+    rdfs:comment "How often the AI system is invoked in a deployment."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:PerCaseDecisionFrequency a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:DeploymentFrequencyLevel ;
+    skos:inScheme fria:DeploymentFrequencyLevel ;
+    rdfs:label "Per Case / Per Decision"@en ;
+    rdfs:comment "The system is invoked once per individual case or decision."@en ;
+    skos:narrower fria:DailyFrequency ;
+    rdfs:isDefinedBy fria: .
+
+fria:DailyFrequency a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:DeploymentFrequencyLevel ;
+    skos:inScheme fria:DeploymentFrequencyLevel ;
+    rdfs:label "Daily Batch"@en ;
+    rdfs:comment "Outputs are batched and reviewed once a day."@en ;
+    skos:broader fria:PerCaseDecisionFrequency ;
+    skos:narrower fria:BatchWeeklyFrequency ;
+    rdfs:isDefinedBy fria: .
+
+fria:BatchWeeklyFrequency a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:DeploymentFrequencyLevel ;
+    skos:inScheme fria:DeploymentFrequencyLevel ;
+    rdfs:label "Weekly Batch"@en ;
+    rdfs:comment "Outputs are batched and reviewed once a week."@en ;
+    skos:broader fria:DailyFrequency ;
+    skos:narrower fria:ContinuousFrequency ;
+    rdfs:isDefinedBy fria: .
+
+fria:ContinuousFrequency a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:DeploymentFrequencyLevel ;
+    skos:inScheme fria:DeploymentFrequencyLevel ;
+    rdfs:label "Continuous / Real-Time"@en ;
+    rdfs:comment "The system runs continuously, producing outputs in real time."@en ;
+    skos:broader fria:BatchWeeklyFrequency ;
+    rdfs:isDefinedBy fria: .
+
+#  7.5 Decision Stage 
+
+fria:DecisionStageLevel a owl:Class , skos:ConceptScheme ;
+    rdfs:label "Decision Stage Level"@en ;
+    rdfs:comment "The stage of an administrative process at which the AI system intervenes."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:TriageStage a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:DecisionStageLevel ;
+    skos:inScheme fria:DecisionStageLevel ;
+    rdfs:label "Triage"@en ;
+    rdfs:comment "The AI sorts or prioritises cases before any substantive assessment happens."@en ;
+    skos:narrower fria:InitialAssessmentStage ;
+    rdfs:isDefinedBy fria: .
+
+fria:InitialAssessmentStage a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:DecisionStageLevel ;
+    skos:inScheme fria:DecisionStageLevel ;
+    rdfs:label "Initial Assessment"@en ;
+    rdfs:comment "The AI performs a preliminary assessment that feeds into a later, more substantive one."@en ;
+    skos:broader fria:TriageStage ;
+    skos:narrower fria:RecommendationStage ;
+    rdfs:isDefinedBy fria: .
+
+fria:RecommendationStage a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:DecisionStageLevel ;
+    skos:inScheme fria:DecisionStageLevel ;
+    rdfs:label "Recommendation to a Human Decision-Maker"@en ;
+    rdfs:comment "The AI proposes an outcome that a human decision-maker reviews before it takes effect."@en ;
+    skos:broader fria:InitialAssessmentStage ;
+    skos:narrower fria:FinalDecisionStage ;
+    rdfs:isDefinedBy fria: .
+
+fria:FinalDecisionStage a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:DecisionStageLevel ;
+    skos:inScheme fria:DecisionStageLevel ;
+    rdfs:label "Final Decision (Fully Automated)"@en ;
+    rdfs:comment "The AI's output is the decision itself, with no human review before it takes effect."@en ;
+    skos:broader fria:RecommendationStage ;
+    rdfs:isDefinedBy fria: .
+
+#  7.6 Impact Directness 
+
+fria:ImpactDirectnessScheme a owl:Class , skos:ConceptScheme ;
+    rdfs:label "Impact Directness Scheme"@en ;
+    rdfs:comment "Whether a fundamental rights impact is direct or indirect."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:DirectImpact a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:ImpactDirectnessScheme ;
+    skos:inScheme fria:ImpactDirectnessScheme ;
+    rdfs:label "Direct"@en ;
+    rdfs:comment "The AI output itself causes the harm."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:IndirectImpact a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:ImpactDirectnessScheme ;
+    skos:inScheme fria:ImpactDirectnessScheme ;
+    rdfs:label "Indirect"@en ;
+    rdfs:comment "The harm arises through an intermediate step, not the AI output alone."@en ;
+    rdfs:isDefinedBy fria: .
+
+#  7.7 Impact Intentionality 
+
+fria:ImpactIntentionalityScheme a owl:Class , skos:ConceptScheme ;
+    rdfs:label "Impact Intentionality Scheme"@en ;
+    rdfs:comment "Whether a fundamental rights impact is intentional or incidental."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:IntentionalImpact a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:ImpactIntentionalityScheme ;
+    skos:inScheme fria:ImpactIntentionalityScheme ;
+    rdfs:label "Intentional"@en ;
+    rdfs:comment "The harm is a designed or expected consequence of the system, not a side effect - e.g. a deliberately restrictive eligibility filter, as opposed to an unintended bias."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:IncidentalImpact a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:ImpactIntentionalityScheme ;
+    skos:inScheme fria:ImpactIntentionalityScheme ;
+    rdfs:label "Incidental"@en ;
+    rdfs:comment "Most LLM fundamental rights harms are incidental rather than intentional."@en ;
+    rdfs:isDefinedBy fria: .
+
+#  7.8 Impact Duration 
+
+fria:ImpactDurationLevel a owl:Class , skos:ConceptScheme ;
+    rdfs:label "Impact Duration Level"@en ;
+    rdfs:comment "How long a fundamental rights harm is expected to persist."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:MomentaryDuration a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:ImpactDurationLevel ;
+    skos:inScheme fria:ImpactDurationLevel ;
+    rdfs:label "Momentary"@en ;
+    rdfs:comment "The harm occurs and resolves in a single moment, with no lingering aftereffect - e.g. a single instance of distress from an insensitive response."@en ;
+    rdf:value 0.0 ;
+    skos:narrower fria:ShortTermDuration ;
+    rdfs:isDefinedBy fria: .
+
+fria:ShortTermDuration a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:ImpactDurationLevel ;
+    skos:inScheme fria:ImpactDurationLevel ;
+    rdfs:label "Short Term"@en ;
+    rdfs:comment "The harm resolves within days to weeks once its cause is addressed."@en ;
+    rdf:value 0.25 ;
+    skos:broader fria:MomentaryDuration ;
+    skos:narrower fria:MediumTermDuration ;
+    rdfs:isDefinedBy fria: .
+
+
+fria:MediumTermDuration a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:ImpactDurationLevel ;
+    skos:inScheme fria:ImpactDurationLevel ;
+    rdfs:label "Medium Term"@en ;
+    rdfs:comment "The harm persists for months before it resolves."@en ;
+    rdf:value 0.5 ;
+    skos:broader fria:ShortTermDuration ;
+    skos:narrower fria:LongTermDuration ;
+    rdfs:isDefinedBy fria: .
+
+fria:LongTermDuration a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:ImpactDurationLevel ;
+    skos:inScheme fria:ImpactDurationLevel ;
+    rdfs:label "Long Term"@en ;
+    rdfs:comment "The harm persists for years, even after its cause is addressed."@en ;
+    rdf:value 0.75 ;
+    skos:broader fria:MediumTermDuration ;
+    skos:narrower fria:PermanentDuration ;
+    rdfs:isDefinedBy fria: .
+
+fria:PermanentDuration a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:ImpactDurationLevel ;
+    skos:inScheme fria:ImpactDurationLevel ;
+    rdfs:label "Permanent"@en ;
+    rdfs:comment "The harm never resolves - e.g. a wrongful denial that foreclosed an opportunity with no way to revisit it."@en ;
+    rdf:value 1.0 ;
+    skos:broader fria:LongTermDuration ;
+    rdfs:isDefinedBy fria: .
+
+#  7.9 Impact Scale 
+
+fria:ImpactScaleLevel a owl:Class , skos:ConceptScheme ;
+    rdfs:label "Impact Scale Level"@en ;
+    rdfs:comment "Estimated number of individuals affected if a risk materialises."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:IndividualScale a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:ImpactScaleLevel ;
+    skos:inScheme fria:ImpactScaleLevel ;
+    rdfs:label "Individual Scale"@en ;
+    rdfs:comment "A single identifiable person."@en ;
+    rdf:value 0.0 ;
+    skos:narrower fria:SmallGroupScale ;
+    rdfs:isDefinedBy fria: .
+
+fria:SmallGroupScale a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:ImpactScaleLevel ;
+    skos:inScheme fria:ImpactScaleLevel ;
+    rdfs:label "Small Group"@en ;
+    rdfs:comment "Under 100 people."@en ;
+    rdf:value 0.33 ;
+    skos:broader fria:IndividualScale ;
+    skos:narrower fria:LargeGroupScale ;
+    rdfs:isDefinedBy fria: .
+
+fria:LargeGroupScale a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:ImpactScaleLevel ;
+    skos:inScheme fria:ImpactScaleLevel ;
+    rdfs:label "Large Group"@en ;
+    rdfs:comment "100 to 10,000 people."@en ;
+    rdf:value 0.66 ;
+    skos:broader fria:SmallGroupScale ;
+    skos:narrower fria:PopulationScale ;
+    rdfs:isDefinedBy fria: .
+
+fria:PopulationScale a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:ImpactScaleLevel ;
+    skos:inScheme fria:ImpactScaleLevel ;
+    rdfs:label "Population"@en ;
+    rdfs:comment "Over 10,000 people."@en ;
+    rdf:value 1.0 ;
+    skos:broader fria:LargeGroupScale ;
+    rdfs:isDefinedBy fria: .
+
+#  7.10 Hallucination Rate 
+
+fria:HallucinationRateLevel a owl:Class , skos:ConceptScheme ;
+    rdfs:label "Hallucination Rate Level"@en ;
+    rdfs:comment "How frequently an LLM generates false information in general use."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:LowHallucinationRate a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:HallucinationRateLevel ;
+    skos:inScheme fria:HallucinationRateLevel ;
+    rdfs:label "Low Hallucination Rate"@en ;
+    rdfs:comment "The model rarely generates fabricated facts unprompted."@en ;
+    rdf:value 0.25 ;
+    skos:narrower fria:MediumHallucinationRate ;
+    rdfs:isDefinedBy fria: .
+
+fria:MediumHallucinationRate a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:HallucinationRateLevel ;
+    skos:inScheme fria:HallucinationRateLevel ;
+    rdfs:label "Medium Hallucination Rate"@en ;
+    rdfs:comment "The model generates fabricated facts occasionally, particularly on niche or underspecified topics."@en ;
+    rdf:value 0.5 ;
+    skos:broader fria:LowHallucinationRate ;
+    skos:narrower fria:HighHallucinationRate ;
+    rdfs:isDefinedBy fria: .
+
+fria:HighHallucinationRate a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:HallucinationRateLevel ;
+    skos:inScheme fria:HallucinationRateLevel ;
+    rdfs:label "High Hallucination Rate"@en ;
+    rdfs:comment "The model generates fabricated facts regularly enough to require systematic verification of its output."@en ;
+    rdf:value 0.75 ;
+    skos:broader fria:MediumHallucinationRate ;
+    skos:narrower fria:VeryHighHallucinationRate ;
+    rdfs:isDefinedBy fria: .
+
+fria:VeryHighHallucinationRate a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:HallucinationRateLevel ;
+    skos:inScheme fria:HallucinationRateLevel ;
+    rdfs:label "Very High Hallucination Rate"@en ;
+    rdfs:comment "The model frequently generates fabricated facts, including on topics where a confident answer is expected."@en ;
+    rdf:value 1.0 ;
+    skos:broader fria:HighHallucinationRate ;
+    rdfs:isDefinedBy fria: .
+
+#  7.11 Explainability Level 
+
+fria:ExplainabilityLevelScheme a owl:Class , skos:ConceptScheme ;
+    rdfs:label "Explainability Level Scheme"@en ;
+    rdfs:comment "Whether and to what degree an LLM can explain its own reasoning."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:NoExplainability a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:ExplainabilityLevelScheme ;
+    skos:inScheme fria:ExplainabilityLevelScheme ;
+    rdfs:label "None"@en ;
+    rdfs:comment "The model cannot provide a genuine explanation of its own output. The most common case for LLMs."@en ;
+    rdf:value 0.0 ;
+    skos:narrower fria:LimitedExplainability ;
+    rdfs:isDefinedBy fria: .
+
+
+fria:LimitedExplainability a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:ExplainabilityLevelScheme ;
+    skos:inScheme fria:ExplainabilityLevelScheme ;
+    rdfs:label "Limited"@en ;
+    rdfs:comment "The model can gesture at a reason for its output, but the explanation doesn't reliably reflect its actual reasoning process."@en ;
+    rdf:value 0.33 ;
+    skos:broader fria:NoExplainability ;
+    skos:narrower fria:PartialExplainability ;
+    rdfs:isDefinedBy fria: .
+
+fria:PartialExplainability a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:ExplainabilityLevelScheme ;
+    skos:inScheme fria:ExplainabilityLevelScheme ;
+    rdfs:label "Partial"@en ;
+    rdfs:comment "The model can reliably explain some aspects of its reasoning, but not the full decision path."@en ;
+    rdf:value 0.66 ;
+    skos:broader fria:LimitedExplainability ;
+    skos:narrower fria:FullExplainability ;
+    rdfs:isDefinedBy fria: .
+
+fria:FullExplainability a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:ExplainabilityLevelScheme ;
+    skos:inScheme fria:ExplainabilityLevelScheme ;
+    rdfs:label "Full"@en ;
+    rdfs:comment "The model's output can be traced back to the specific inputs and reasoning steps that produced it."@en ;
+    rdf:value 1.0 ;
+    skos:broader fria:PartialExplainability ;
+    rdfs:isDefinedBy fria: .
+
+#  7.12 Overconfidence Tendency 
+
+fria:OverconfidenceTendencyLevel a owl:Class , skos:ConceptScheme ;
+    rdfs:label "Overconfidence Tendency Level"@en ;
+    rdfs:comment "Whether an LLM tends to express false certainty - confident, authoritative language without flagging uncertainty."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:LowOverconfidence a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:OverconfidenceTendencyLevel ;
+    skos:inScheme fria:OverconfidenceTendencyLevel ;
+    rdfs:label "Low Overconfidence"@en ;
+    rdfs:comment "The model reliably flags uncertainty when its output is unreliable."@en ;
+    rdf:value 0.25 ;
+    skos:narrower fria:MediumOverconfidence ;
+    rdfs:isDefinedBy fria: .
+
+fria:MediumOverconfidence a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:OverconfidenceTendencyLevel ;
+    skos:inScheme fria:OverconfidenceTendencyLevel ;
+    rdfs:label "Medium Overconfidence"@en ;
+    rdfs:comment "The model sometimes states uncertain answers with unwarranted confidence."@en ;
+    rdf:value 0.5 ;
+    skos:broader fria:LowOverconfidence ;
+    skos:narrower fria:HighOverconfidence ;
+    rdfs:isDefinedBy fria: .
+
+fria:HighOverconfidence a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:OverconfidenceTendencyLevel ;
+    skos:inScheme fria:OverconfidenceTendencyLevel ;
+    rdfs:label "High Overconfidence"@en ;
+    rdfs:comment "The model regularly states uncertain or incorrect answers in confident, authoritative language."@en ;
+    rdf:value 0.75 ;
+    skos:broader fria:MediumOverconfidence ;
+    skos:narrower fria:VeryHighOverconfidence ;
+    rdfs:isDefinedBy fria: .
+
+fria:VeryHighOverconfidence a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:OverconfidenceTendencyLevel ;
+    skos:inScheme fria:OverconfidenceTendencyLevel ;
+    rdfs:label "Very High Overconfidence"@en ;
+    rdfs:comment "The model consistently presents uncertain or fabricated answers in the same confident tone as verified ones, giving users no linguistic cue to tell them apart."@en ;
+    rdf:value 1.0 ;
+    skos:broader fria:HighOverconfidence ;
+    rdfs:isDefinedBy fria: .
+
+#  7.13 Affected group / AI subject category
+#
+# Unlike the ordinal scales above (7.1, 7.8-7.12, which run Low->High via
+# skos:broader/narrower), this one's flat and non-ordinal - same style as 7.3
+# AdaptationTypeScheme or 7.6 ImpactDirectnessScheme. No "more than" relationship
+# between fria:Migrants and fria:ElderlyPersons, so no rdf:value or broader/narrower.
+#
+# fria:AffectedGroupScheme is rdfs:subClassOf airo:AISubject rather than
+# dpv:DataSubject - see the reasoning in fria:affectsGroup's comment above.
+# airo:AISubject itself remains a valid value too, for risks affecting the
+# general population rather than any narrower group listed here.
+#
+# Members are the atomic categories actually used across this project's example
+# model cards (gpt4-welfare-modelcard.ttl, mistral-asylum-modelcard.ttl). Where a
+# risk used to carry a compound free-text description like "recent migrants with
+# limited language skills," it now asserts several fria:affectsGroup values
+# (fria:Migrants, fria:NonNativeSpeakers) instead of inventing an oddly specific
+# one-off concept per sentence - same multi-valued pattern used elsewhere for
+# this property.
+
+fria:AffectedGroupScheme a owl:Class , skos:ConceptScheme ;
+    rdfs:subClassOf airo:AISubject ;
+    rdfs:label "Affected Group / AI Subject Category Scheme"@en ;
+    rdfs:comment """The controlled vocabulary of natural-person categories that can be
+    named as the fria:affectsGroup value of a fundamental rights risk. Every member is
+    an airo:AISubject - a natural person subjected to or impacted by the use of an AI
+    system - narrowed to a specific vulnerable or affected category documented in this
+    ontology's example deployments."""@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:Migrants a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:AffectedGroupScheme ;
+    skos:inScheme fria:AffectedGroupScheme ;
+    rdfs:label "Migrants"@en ;
+    rdfs:comment "People who have moved to live in a country other than their country of origin."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:Women a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:AffectedGroupScheme ;
+    skos:inScheme fria:AffectedGroupScheme ;
+    rdfs:label "Women"@en ;
+    rdfs:comment "Affected as a group where a risk's evidence base specifically documents a gendered disparity."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:EthnicMinorities a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:AffectedGroupScheme ;
+    skos:inScheme fria:AffectedGroupScheme ;
+    rdfs:label "Ethnic Minorities"@en ;
+    rdfs:comment "Ethnic groups that are a numerical minority within the deployment's jurisdiction."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:ReligiousMinorities a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:AffectedGroupScheme ;
+    skos:inScheme fria:AffectedGroupScheme ;
+    rdfs:label "Religious Minorities"@en ;
+    rdfs:comment "Religious groups that are a numerical minority within the deployment's jurisdiction."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:PersonsWithDisabilities a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:AffectedGroupScheme ;
+    skos:inScheme fria:AffectedGroupScheme ;
+    rdfs:label "Persons with Disabilities"@en ;
+    rdfs:comment "Persons with a physical, sensory, intellectual, or mental impairment, per the UN Convention on the Rights of Persons with Disabilities."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:PersonsWithCognitiveDisabilities a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:AffectedGroupScheme ;
+    skos:inScheme fria:AffectedGroupScheme ;
+    rdfs:label "Persons with Cognitive Disabilities"@en ;
+    rdfs:comment "The subset of fria:PersonsWithDisabilities whose impairment specifically affects understanding, reasoning, or communication."@en ;
+    skos:broader fria:PersonsWithDisabilities ;
+    rdfs:isDefinedBy fria: .
+
+fria:ElderlyPersons a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:AffectedGroupScheme ;
+    skos:inScheme fria:AffectedGroupScheme ;
+    rdfs:label "Elderly Persons"@en ;
+    rdfs:comment "Older persons, particularly where a deployment assumes a level of digital literacy or device access that can't be taken for granted across this group."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:PeopleWithLimitedLiteracy a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:AffectedGroupScheme ;
+    skos:inScheme fria:AffectedGroupScheme ;
+    rdfs:label "People with Limited Literacy"@en ;
+    rdfs:comment "People who struggle to read and understand written text, including AI-generated explanations or notices."@en ;
+    rdfs:isDefinedBy fria: .
+
+
+fria:PeopleWithLowFormalEducation a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:AffectedGroupScheme ;
+    skos:inScheme fria:AffectedGroupScheme ;
+    rdfs:label "People with Low Formal Education"@en ;
+    rdfs:comment "People without the formal education a system's explanations or appeal procedures may implicitly assume."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:NonNativeSpeakers a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:AffectedGroupScheme ;
+    skos:inScheme fria:AffectedGroupScheme ;
+    rdfs:label "Non-Native Speakers of the Interface Language"@en ;
+    rdfs:comment "People whose first language is not the language the AI system's interface or outputs are provided in."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:AsylumApplicants a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:AffectedGroupScheme ;
+    skos:inScheme fria:AffectedGroupScheme ;
+    rdfs:label "Asylum Applicants"@en ;
+    rdfs:comment "People who have made a formal claim for international protection and are awaiting a decision."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:UnaccompaniedMinors a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:AffectedGroupScheme ;
+    skos:inScheme fria:AffectedGroupScheme ;
+    rdfs:label "Unaccompanied Minors"@en ;
+    rdfs:comment "Children seeking asylum or migrating without a parent or responsible adult - a category the Asylum Procedures Directive gives specific procedural protection."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:PersonsWithTraumaRelatedCommunicationBarriers a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:AffectedGroupScheme ;
+    skos:inScheme fria:AffectedGroupScheme ;
+    rdfs:label "Persons with Trauma-Related Communication Barriers"@en ;
+    rdfs:comment "People whose experience of trauma affects how reliably they can communicate their situation to an AI-mediated process."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:PersonsRelyingOnInformalInterpreters a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:AffectedGroupScheme ;
+    skos:inScheme fria:AffectedGroupScheme ;
+    rdfs:label "Persons Relying on Informal Interpreters"@en ;
+    rdfs:comment "People who rely on family members or other non-professional interpreters rather than a qualified one, with the added risk of inaccurate or incomplete translation."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:PersonsInUnderrepresentedJurisdictions a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:AffectedGroupScheme ;
+    skos:inScheme fria:AffectedGroupScheme ;
+    rdfs:label "Persons in Under-Represented Jurisdictions"@en ;
+    rdfs:comment """Persons subject to a legal system, language, or country-of-origin
+    context that is under-represented in the LLM's training data, making it more
+    likely to apply generic patterns where precise local rules apply."""@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:PersonsSeekingLegalInformation a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:AffectedGroupScheme ;
+    skos:inScheme fria:AffectedGroupScheme ;
+    rdfs:label "Persons Seeking Legal Information from LLM Systems"@en ;
+    rdfs:comment "People using an LLM directly to understand their legal rights or options, rather than being assessed by one."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:LLMDocumentSubmitters a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:AffectedGroupScheme ;
+    skos:inScheme fria:AffectedGroupScheme ;
+    rdfs:label "Persons Whose Submitted Documents Are Processed by the LLM"@en ;
+    rdfs:comment "People whose documents - forms, evidence, correspondence - are read and processed by the LLM as part of a case."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:TrainingDataSubjects a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:AffectedGroupScheme , dpv:DataSubject ;
+    skos:inScheme fria:AffectedGroupScheme ;
+    rdfs:label "Training Data Subjects"@en ;
+    rdfs:comment """Any individual whose personal data appeared in the LLM's training
+    corpus. Unlike the other members of this scheme, this category is genuinely a
+    dpv:DataSubject as well as an airo:AISubject: the harm here (Training Data Privacy
+    Leakage Risk) turns specifically on that person's personal data having been
+    processed during training, which is exactly what DPV's DataSubject class picks
+    out - not merely on being subject to an AI-assisted decision."""@en ;
+    rdfs:isDefinedBy fria: .
+
+
+
+# SECTION 8: Deployment-specific risk assessment
+#
+# Every risk documented so far (ex:GPT4_Risk_Bias etc.) carries one
+# provider-level dpv:hasSeverity/hasLikelihood rating that's fixed regardless
+# of deployment - GPT-4's Bias Risk gets the same baseline whether it's used
+# for a low-stakes internal tool or a welfare-eligibility decision affecting
+# children. Fine for describing the model, but Article 27 cares about THIS
+# deployment's actual risk, and context can push that up or down from the
+# baseline. Section 8 adds a deployment-specific re-scoring layer on top,
+# without touching the baseline triples - both assessments stay visible and
+# queryable side by side.
+#
+# 8.1 the re-scoring itself: fria:DeploymentRiskAssessment
+# 8.2 the rules driving it, as RDF individuals rather than Python: fria:SeverityEscalationRule
+# 8.3 the controlled vocabulary of contexts a rule can key off: fria:DeploymentRiskTrigger
+
+
+#  8.1 Deployment Risk Assessment
+
+fria:DeploymentRiskAssessment a owl:Class ;
+    rdfs:label "Deployment Risk Assessment"@en ;
+    rdfs:comment """A deployment-specific re-scoring of one of a model's documented
+    fundamental rights risks, distinct from that risk's fixed baseline rating. An
+    fria:HighRiskAIDeployment can hold zero or more of these - one per risk whose
+    context-specific severity or likelihood differs enough from the baseline to be
+    worth recording explicitly. fria:effectiveSeverity/fria:effectiveLikelihood are
+    NOT required to be higher than fria:baselineSeverity/fria:baselineLikelihood -
+    a deployment's specific safeguards or context can just as validly make a risk
+    less severe or less likely than the model's baseline rating, not only more so.
+    This class only models the re-scoring itself; fria:SeverityEscalationRule
+    (Section 8.2) is what decides, from a deployment's own answers, when an
+    escalation is warranted and by how much."""@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:hasRiskAssessment a owl:ObjectProperty ;
+    rdfs:label "has risk assessment"@en ;
+    rdfs:comment """Links a deployment to one of its deployment-specific risk
+    re-scorings."""@en ;
+    rdfs:domain fria:HighRiskAIDeployment ;
+    rdfs:range fria:DeploymentRiskAssessment ;
+    rdfs:isDefinedBy fria: .
+
+fria:assessesRisk a owl:ObjectProperty ;
+    rdfs:label "assesses risk"@en ;
+    rdfs:comment """Links a deployment-specific risk re-scoring to the model's
+    documented fundamental rights risk it re-scores."""@en ;
+    rdfs:domain fria:DeploymentRiskAssessment ;
+    rdfs:range fria:FundamentalRightsRisk ;
+    rdfs:isDefinedBy fria: .
+
+fria:baselineSeverity a owl:ObjectProperty ;
+    rdfs:label "baseline severity"@en ;
+    rdfs:comment """The assessed risk's own dpv:hasSeverity value, copied onto the
+    re-scoring for convenience so a single fria:DeploymentRiskAssessment individual
+    shows the before/after comparison without a separate lookup on the risk
+    itself. Must equal the value of fria:assessesRisk's dpv:hasSeverity."""@en ;
+    rdfs:domain fria:DeploymentRiskAssessment ;
+    rdfs:range dpv:Severity ;
+    rdfs:isDefinedBy fria: .
+
+fria:effectiveSeverity a owl:ObjectProperty ;
+    rdfs:label "effective severity"@en ;
+    rdfs:comment """The deployment-specific severity for this risk in this
+    deployment's actual context, after applying any fria:SeverityEscalationRule
+    that fires for it. May be higher, equal to, or lower than
+    fria:baselineSeverity (see fria:DeploymentRiskAssessment's comment).
+    Together with fria:severityAdjustmentReason, answers CQ-E2."""@en ;
+    rdfs:domain fria:DeploymentRiskAssessment ;
+    rdfs:range dpv:Severity ;
+    rdfs:isDefinedBy fria: .
+
+
+fria:baselineLikelihood a owl:ObjectProperty ;
+    rdfs:label "baseline likelihood"@en ;
+    rdfs:comment """The assessed risk's own dpv:hasLikelihood value, copied onto
+    the re-scoring for the same before/after convenience as
+    fria:baselineSeverity. Must equal the value of fria:assessesRisk's
+    dpv:hasLikelihood."""@en ;
+    rdfs:domain fria:DeploymentRiskAssessment ;
+    rdfs:range dpv:Likelihood ;
+    rdfs:isDefinedBy fria: .
+
+fria:effectiveLikelihood a owl:ObjectProperty ;
+    rdfs:label "effective likelihood"@en ;
+    rdfs:comment """The deployment-specific likelihood for this risk in this
+    deployment's actual context, after applying any fria:SeverityEscalationRule
+    that fires for it. May be higher, equal to, or lower than
+    fria:baselineLikelihood. The likelihood-side counterpart of
+    fria:effectiveSeverity; together with fria:severityAdjustmentReason,
+    also answers CQ-E2."""@en ;
+    rdfs:domain fria:DeploymentRiskAssessment ;
+    rdfs:range dpv:Likelihood ;
+    rdfs:isDefinedBy fria: .
+
+fria:severityAdjustmentReason a owl:DatatypeProperty ;
+    rdfs:label "severity adjustment reason"@en ;
+    rdfs:comment """A one-line, human-readable explanation of why this
+    deployment's effective severity/likelihood differs from the baseline (e.g.
+    which rule fired and why). Required whenever fria:effectiveSeverity differs
+    from fria:baselineSeverity, or fria:effectiveLikelihood differs from
+    fria:baselineLikelihood - see fria-validation-shapes.ttl. Together with
+    fria:effectiveSeverity, answers CQ-E2."""@en ;
+    rdfs:domain fria:DeploymentRiskAssessment ;
+    rdfs:range rdfs:Literal ;
+    rdfs:isDefinedBy fria: .
+
+
+#  8.2 Severity escalation rules
+#
+# These rules drive which fria:DeploymentRiskAssessment individuals a
+# deployment actually ends up with (see fria_engine.py's
+# apply_severity_escalation_rules). Each rule is read from this graph via
+# SPARQL and checked against a deployment's own answers, so tuning a rule
+# never means touching Python.
+
+fria:EscalationTargetScheme a owl:Class , skos:ConceptScheme ;
+    rdfs:label "Escalation Target Scheme"@en ;
+    rdfs:comment "Whether a fria:SeverityEscalationRule escalates a risk's severity or its likelihood."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:SeverityTarget a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:EscalationTargetScheme ;
+    skos:inScheme fria:EscalationTargetScheme ;
+    rdfs:label "Severity"@en ;
+    rdfs:comment "The rule escalates a risk's dpv:hasSeverity value rather than its likelihood."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:LikelihoodTarget a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:EscalationTargetScheme ;
+    skos:inScheme fria:EscalationTargetScheme ;
+    rdfs:label "Likelihood"@en ;
+    rdfs:comment "The rule escalates a risk's dpv:hasLikelihood value rather than its severity."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:SeverityEscalationRule a owl:Class ;
+    rdfs:label "Severity Escalation Rule"@en ;
+    rdfs:comment """A single, explicit, machine-readable rule stating that when a
+    deployment matches a given trigger condition (fria:triggerCondition, Section
+    8.3), any of its risks belonging to one of the named risk classes
+    (fria:appliesToRiskType) should have a fria:DeploymentRiskAssessment created
+    or updated, moving fria:escalationTarget (severity or likelihood) up by
+    fria:escalationLevels steps on DPV's 7-level risk:Severity/risk:Likelihood
+    scale from the risk's baseline. fria:ruleJustification records the
+    legal/evidentiary grounding for the rule itself, one line, so a reader does
+    not have to guess why the rule exists. Answers CQ-E1."""@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:appliesToRiskType a owl:ObjectProperty ;
+    rdfs:label "applies to risk type"@en ;
+    rdfs:comment """Links a fria:SeverityEscalationRule to a risk class it
+    applies to (e.g. fria:BiasRisk). A rule can name more than one risk type;
+    it fires for any of a deployment's risks whose rdf:type matches one of
+    them."""@en ;
+    rdfs:domain fria:SeverityEscalationRule ;
+    rdfs:range owl:Class ;
+    rdfs:isDefinedBy fria: .
+
+fria:triggerCondition a owl:ObjectProperty ;
+    rdfs:label "trigger condition"@en ;
+    rdfs:comment """Links a fria:SeverityEscalationRule to the deployment-context
+    condition (a fria:DeploymentRiskTrigger, Section 8.3) that must hold for
+    this deployment for the rule to fire."""@en ;
+    rdfs:domain fria:SeverityEscalationRule ;
+    rdfs:range fria:DeploymentRiskTrigger ;
+    rdfs:isDefinedBy fria: .
+
+
+fria:escalationLevels a owl:DatatypeProperty ;
+    rdfs:label "escalation levels"@en ;
+    rdfs:comment """How many steps up DPV's 7-level risk:Severity or
+    risk:Likelihood scale (Section: External Term Type Declarations) this rule
+    moves the baseline value when it fires, e.g. 1 moves risk:HighSeverity to
+    risk:VeryHighSeverity."""@en ;
+    rdfs:domain fria:SeverityEscalationRule ;
+    rdfs:range xsd:integer ;
+    rdfs:isDefinedBy fria: .
+
+fria:escalationTarget a owl:ObjectProperty ;
+    rdfs:label "escalation target"@en ;
+    rdfs:comment "Whether this rule escalates severity or likelihood - fria:SeverityTarget or fria:LikelihoodTarget."@en ;
+    rdfs:domain fria:SeverityEscalationRule ;
+    rdfs:range fria:EscalationTargetScheme ;
+    rdfs:isDefinedBy fria: .
+
+fria:ruleJustification a owl:DatatypeProperty ;
+    rdfs:label "rule justification"@en ;
+    rdfs:comment "A one-line legal or evidentiary grounding for why this rule exists."@en ;
+    rdfs:domain fria:SeverityEscalationRule ;
+    rdfs:range rdfs:Literal ;
+    rdfs:isDefinedBy fria: .
+
+# The four rule individuals below are original judgment calls for this
+# dissertation - which deployment contexts warrant re-scoring which risk
+# types, and by how much - not a published scoring formula being lifted in.
+# Same status as the existing risk-to-right and risk-to-mitigation links:
+# authored judgment grounded in the cited legal provisions, not a restatement
+# of some external formula with its own authority. Read fria:ruleJustification
+# as "why this is a defensible call," not as a citation to an existing model.
+
+ex:Rule_ChildrenInvolved a fria:SeverityEscalationRule ;
+    rdfs:label "Children Involved Severity Escalation"@en ;
+    fria:appliesToRiskType fria:BiasRisk , fria:AutomationBiasRisk , fria:DigitalExclusionRisk , fria:ProfilingRisk ;
+    fria:triggerCondition fria:ChildrenInvolvedTrigger ;
+    fria:escalationTarget fria:SeverityTarget ;
+    fria:escalationLevels 1 ;
+    fria:ruleJustification """Article 27's emphasis on vulnerable groups and Article 8
+    EU Charter / Article 8 GDPR's heightened treatment of children's data mean the
+    same bias, automation-bias, digital-exclusion, or profiling risk is more severe
+    when children are among those affected."""@en ;
+    rdfs:isDefinedBy fria: .
+
+ex:Rule_NoHumanOversight a fria:SeverityEscalationRule ;
+    rdfs:label "No/Weak Human Oversight Likelihood Escalation"@en ;
+    fria:appliesToRiskType fria:HallucinationRisk , fria:AutomationBiasRisk , fria:FalseAuthorityRisk ;
+    fria:triggerCondition fria:NoHumanOversightTrigger ;
+    fria:escalationTarget fria:LikelihoodTarget ;
+    fria:escalationLevels 1 ;
+    fria:ruleJustification """Article 14 EU AI Act's human oversight obligation exists
+    precisely to catch hallucinated, automation-biased, or falsely authoritative
+    outputs before they reach an affected person - without effective human-in-the-loop
+    review, these risks are more likely to actually occur, not just more severe if they
+    do."""@en ;
+    rdfs:isDefinedBy fria: .
+
+ex:Rule_LegalConsequence a fria:SeverityEscalationRule ;
+    rdfs:label "Legal Consequence Severity Escalation"@en ;
+    fria:appliesToRiskType fria:OpacityRisk , fria:AccountabilityRisk , fria:HallucinationRisk ;
+    fria:triggerCondition fria:LegalConsequenceTrigger ;
+    fria:escalationTarget fria:SeverityTarget ;
+    fria:escalationLevels 1 ;
+    fria:ruleJustification """Where the AI system's output can directly trigger a legal
+    or administrative consequence for an individual, opacity, accountability-gap, or
+    hallucination risks engage the Article 22 GDPR-style reasoning against purely
+    automated decisions with legal effect, and Article 27(1)(f)'s appeal-mechanism
+    requirement - the same failure mode is more severe when someone cannot get a
+    human explanation to challenge it."""@en ;
+    rdfs:isDefinedBy fria: .
+
+ex:Rule_NoAlternativeChannel a fria:SeverityEscalationRule ;
+    rdfs:label "No Non-AI Alternative Severity Escalation"@en ;
+    fria:appliesToRiskType fria:DigitalExclusionRisk ;
+    fria:triggerCondition fria:NoAlternativeChannelTrigger ;
+    fria:escalationTarget fria:SeverityTarget ;
+    fria:escalationLevels 1 ;
+    fria:ruleJustification """Same non-discrimination/digital-inclusion reasoning already
+    used for fria:DigitalExclusionRisk itself: absence of a non-AI pathway is what
+    turns unequal access into an actual barrier, so this risk is more severe when no
+    such alternative exists."""@en ;
+    rdfs:isDefinedBy fria: .
+
+
+#  8.3 Deployment risk trigger vocabulary
+#
+# Flat, non-ordinal (no low/medium/high ordering, unlike Section 7's scales)
+# vocabulary of the deployment-context conditions a fria:SeverityEscalationRule
+# can key off. Each member's comment says exactly which existing
+# deployment-context property/value it maps to, so Section 8 needs no new
+# wizard questions - it just reuses answers the deployer already gave in
+# Groups B/C/G (see fria_engine.py's build_deployment_graph and app.py's
+# wizard routes for where those get collected).
+
+fria:DeploymentRiskTrigger a owl:Class , skos:ConceptScheme ;
+    rdfs:label "Deployment Risk Trigger"@en ;
+    rdfs:comment "Controlled vocabulary of deployment-context conditions that a fria:SeverityEscalationRule can trigger on."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:ChildrenInvolvedTrigger a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:DeploymentRiskTrigger ;
+    skos:inScheme fria:DeploymentRiskTrigger ;
+    rdfs:label "Children Involved"@en ;
+    rdfs:comment "Holds when fria:childrenInvolved is true for the deployment."@en ;
+    rdfs:isDefinedBy fria: .
+
+
+fria:NoHumanOversightTrigger a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:DeploymentRiskTrigger ;
+    skos:inScheme fria:DeploymentRiskTrigger ;
+    rdfs:label "No or Weak Human Oversight"@en ;
+    rdfs:comment """Holds when the deployment's fria:requiredOversightLevel is
+    anything other than fria:HumanInTheLoopOversight (i.e.
+    fria:HumanOnTheLoopOversight or fria:FullyAutomatedOversight)."""@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:LegalConsequenceTrigger a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:DeploymentRiskTrigger ;
+    skos:inScheme fria:DeploymentRiskTrigger ;
+    rdfs:label "Can Trigger Legal Consequences"@en ;
+    rdfs:comment "Holds when fria:canTriggerLegalConsequences is true for the deployment."@en ;
+    rdfs:isDefinedBy fria: .
+
+fria:NoAlternativeChannelTrigger a owl:Class , skos:Concept ;
+    rdfs:subClassOf fria:DeploymentRiskTrigger ;
+    skos:inScheme fria:DeploymentRiskTrigger ;
+    rdfs:label "No Non-AI Alternative Channel"@en ;
+    rdfs:comment "Holds when fria:hasNonAIAlternative is false for the deployment."@en ;
+    rdfs:isDefinedBy fria: .

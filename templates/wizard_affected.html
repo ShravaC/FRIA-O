@@ -1,0 +1,37 @@
+{% extends "wizard_base.html" %}
+{% block step_title %}Affected persons{% endblock %}
+{% block fields %}
+<div class="field">
+  <label>Do decisions produced by this deployment affect minors (under 18)?</label>
+  <div class="radio-row">
+    <label class="radio-pill"><input type="radio" name="children_involved" value="yes" {{ 'checked' if form.children_involved == 'yes' else '' }} required> Yes</label>
+    <label class="radio-pill"><input type="radio" name="children_involved" value="no" {{ 'checked' if form.children_involved == 'no' else '' }}> No</label>
+  </div>
+  <p class="hint">Children are specially protected under Article 24 of the EU Charter, and identifying affected categories of persons - including vulnerable groups - is required by Article 27(1)(c) EU AI Act.</p>
+
+</div>
+
+<div class="field">
+  <label>Are affected individuals informed that an AI system contributed to the outcome affecting them?</label>
+  <div class="radio-row">
+    <label class="radio-pill"><input type="radio" name="ai_disclosure" value="yes" {{ 'checked' if form.ai_disclosure == 'yes' else '' }} required> Yes</label>
+    <label class="radio-pill"><input type="radio" name="ai_disclosure" value="no" {{ 'checked' if form.ai_disclosure == 'no' else '' }}> No</label>
+  </div>
+  <p class="hint">Article 26(11) EU AI Act: deployers of Annex III high-risk AI systems that make or assist in decisions about natural persons must inform those persons that they are subject to the system.</p>
+</div>
+
+<div class="field">
+
+
+
+  <label>Do people who cannot or do not want to interact with the AI system have a non-AI alternative pathway?</label>
+  <div class="radio-row">
+    <label class="radio-pill"><input type="radio" name="non_ai_alternative" value="yes" {{ 'checked' if form.non_ai_alternative == 'yes' else '' }} required> Yes</label>
+    <label class="radio-pill"><input type="radio" name="non_ai_alternative" value="no" {{ 'checked' if form.non_ai_alternative == 'no' else '' }}> No</label>
+  </div>
+  <p class="hint">Absence of an alternative may constitute indirect discrimination under Article 21 of the EU Charter (non-discrimination), and bears on the categories of affected persons Article 27(1)(c) EU AI Act requires you to identify.</p>
+</div>
+{% endblock %}
+{% block back_link %}
+<a class="btn btn-text" href="{{ url_for('wizard_process') }}">Back</a>
+{% endblock %}

@@ -1,0 +1,11 @@
+<!-- the generated FRIA document itself - markup lives in _document_body.html, shared with document_pdf.html so the screen version and PDF can't drift apart -->
+{% extends "base.html" %}
+{% block title %}FRIA- {{ form.system_name or model.label }}{% endblock %}
+{% block content %}
+<div class="doc-toolbar no-print">
+  <a class="btn btn-text" href="{{ url_for('wizard_review') }}">&larr; Back to compliance check</a>
+  <a class="btn btn-primary" href="{{ url_for('document_pdf') }}">Download PDF</a>
+</div>
+
+{% include "_document_body.html" %}
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}FRIA Drafting Assistant{% endblock %}
+{% block content %}
+<div class="hero">
+  <h1>Draft a Fundamental Rights Impact Assessment</h1>
+  <p class="lede">
+    For public bodies deploying a high-risk AI system under Annex III of the EU AI Act
+    (Regulation (EU) 2024/1689). This assistant combines your deployment details with the
+    published model card for the AI system you are using, checks the result against the
+    Article 27 information requirements, and generates a complete FRIA document.
+  </p>
+
+  <div class="hero-grid">
+    <div class="card">
+      <h2>What you'll need</h2>
+
+
+      <ul class="checklist">
+        <li>Which AI model / system you are deploying</li>
+        <li>Your organisation's name and legal basis for the deployment</li>
+        <li>The Annex III category your use case falls under</li>
+        <li>The decision your AI system supports, and how often it runs</li>
+        <li>Your human oversight, training, and appeal arrangements</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>What you'll get</h2>
+      <ul class="checklist">
+
+
+        <li>An automated completeness check against Article 27(a)&ndash;(f)</li>
+        <li>A fundamental rights risk register specific to your deployment context</li>
+        <li>A generated FRIA document, ready to print or save as PDF</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="hero-actions">
+    {% if has_draft %}
+      <a class="btn btn-primary" href="{{ url_for('wizard_review') }}">Resume draft</a>
+      <a class="btn btn-text" href="{{ url_for('restart') }}">Start over</a>
+    {% else %}
+
+
+      <a class="btn btn-primary" href="{{ url_for('wizard_model') }}">Start a new FRIA draft</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

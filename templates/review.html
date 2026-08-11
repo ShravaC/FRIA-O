@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Compliance check{% endblock %}
+{% block content %}
+<div class="wizard">
+  <ol class="steps no-print">
+    {% for s in steps %}
+    <li class="{{ 'active' if loop.index0 == current_step else ('done' if loop.index0 < current_step else '') }}">
+      <span class="step-num">{{ loop.index }}</span><span class="step-name">{{ s }}</span>
+    </li>
+    {% endfor %}
+
+
+
+  </ol>
+
+  <div class="card">
+    <h1>Compliance check</h1>
+    <p class="muted">
+      An automated check of your draft against the Article 27 information requirements,
+      run with the same SHACL validation rules used to assess model card readiness for a FRIA.
+    </p>
+
+    {% if report.conforms %}
+    <div class="status-banner status-ok">All mandatory Article 27 fields are documented.</div>
+    {% else %}
+    <div class="status-banner status-bad">{{ report.violations|length }} requirement(s) still missing.</div>
+    {% endif %}
+
+
+
+
+    {% if report.violations %}
+    <h2>Must fix before submission</h2>
+    <ul class="issue-list">
+      {% for v in report.violations %}
+      <li class="issue issue-violation"><strong>{{ v.path }}</strong>- {{ v.message }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if report.warnings %}
+    <h2>Recommended improvements</h2>
+    <ul class="issue-list">
+      {% for w in report.warnings %}
+      <li class="issue issue-warning"><strong>{{ w.path }}</strong> - {{ w.message }}</li>
+
+
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if escalations %}
+    <h2>Deployment-specific risk escalations</h2>
+    <p class="muted">Your answers triggered one or more Section 8 severity-escalation rules - these risks are rated higher for this deployment than the model's generic baseline.</p>
+    <ul class="issue-list">
+      {% for e in escalations %}
+      <li class="issue">
+        <strong>{{ e.risk_label }}</strong>
+        {% if e.effective_severity and e.effective_severity != e.baseline_severity %} - Severity: {{ e.baseline_severity }} &rarr; <strong>{{ e.effective_severity }}</strong>{% endif %}
+        {% if e.effective_likelihood and e.effective_likelihood != e.baseline_likelihood %} - Likelihood: {{ e.baseline_likelihood }} &rarr; <strong>{{ e.effective_likelihood }}</strong>{% endif %}
+
+
+
+        <div class="muted small">{{ e.reason }}</div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    <div class="form-actions">
+      <a class="btn btn-text" href="{{ url_for('wizard_governance') }}">Edit answers</a>
+      <a class="btn btn-primary" href="{{ url_for('document') }}">Generate FRIA document</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

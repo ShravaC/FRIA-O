@@ -1,0 +1,751 @@
+# EXAMPLE MODEL CARD: Mistral Large 2 in High-Risk Asylum Triage Deployment
+#
+# Same structure as gpt4-welfare-modelcard.ttl - go there first for the
+# full property-by-property walkthrough (Risk 1, Part 4). Comments below
+# only flag what's actually different about Mistral Large 2 and the asylum
+# scenario, fictional deployment at a Berlin immigration office this time.
+#
+# The point of having a second model card is a deliberately different LLM
+# profile: GPT-4 is closed-weight, US-based, single-provider, deployed in a
+# welfare benefits context (Annex III(5)); Mistral Large 2 is open-weight,
+# EU-based, independently auditable, deployed in asylum/migration (Annex
+# III(7)).
+#
+# Severities and likelihoods here were reassessed per risk rather than
+# copied from the GPT-4 file, to actually reflect how an open-weight,
+# EU-jurisdiction model shifts the risk profile - contextual blindness,
+# democratic concentration, accountability, and automation bias all drop
+# somewhat (EU-language training data, provider diversity, independent
+# auditability), while training data privacy and prompt injection go up
+# (open weights are easier to probe offline, and tend to carry lighter
+# built-in safety fine-tuning than a heavily RLHF'd closed model).
+
+@prefix rdf:       <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:      <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:       <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:       <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:       <http://purl.org/dc/terms/> .
+@prefix dpv:       <https://w3id.org/dpv#> .
+@prefix risk:      <https://w3id.org/dpv/risk#> .
+@prefix eu-rights: <https://w3id.org/dpv/legal/eu/rights#> .
+@prefix eu-aiact:  <https://w3id.org/dpv/legal/eu/aiact#> .
+@prefix airo:      <https://w3id.org/airo#> .
+@prefix fria:      <https://w3id.org/llm-fria#> .
+@prefix vcard:     <http://www.w3.org/2006/vcard/ns#> .
+@prefix ex:        <https://example.org/modelcards/> .
+
+# PART 1: THE LLM (Mistral Large 2)
+
+ex:MistralAI a dct:Agent ;
+    rdfs:label "Mistral AI"@en .
+
+ex:MistralLarge2 a fria:LargeLanguageModel , eu-aiact:GPAIModel ;
+    rdfs:label "Mistral Large 2"@en ;
+    dct:description """Mistral Large 2 is an open-weight large language model
+    released by the French company Mistral AI. Unlike closed-weight models,
+    its parameters are publicly downloadable, enabling independent
+    interpretability research, local deployment without third-party API
+    dependency, and community fine-tuning. It is trained on a multilingual
+    corpus with substantial representation of French, German, Spanish, and
+    Italian text alongside English."""@en ;
+    dct:creator ex:MistralAI ;
+    dct:issued "2024-07-24"^^xsd:date ;
+    dct:modified "2024-07-24"^^xsd:date ;
+
+    # Model identity
+    eu-aiact:hasModelVersion "mistral-large-2407" ;
+    eu-aiact:hasModelType "Large Language Model, Transformer architecture, open-weight release" ;
+
+    # LLM-specific metadata
+    fria:hasHallucinationRate fria:MediumHallucinationRate ;
+    fria:hasExplainabilityLevel fria:LimitedExplainability ;
+    fria:hasOverconfidenceTendency fria:MediumOverconfidence ;
+    fria:hasProxyVariables true ;
+    fria:hasTrainingDataSource "A multilingual web, code, and curated-document corpus with substantial French, German, Spanish, and Italian representation, including EU administrative and legal text. Because model weights are openly published, the training methodology and data-handling claims documented by Mistral AI can be independently verified and audited by third parties, unlike fully closed-weight models." ;
+
+    # Permitted and prohibited uses
+    fria:hasPermittedUseCase fria:AnnexIII_Education ;
+    fria:hasPermittedUseCase fria:AnnexIII_EssentialServices ;
+    fria:hasPermittedUseCase fria:AnnexIII_Asylum ;
+    fria:hasProhibitedUseCase fria:AnnexIII_LawEnforcement ;
+    fria:hasProhibitedUseCase fria:AnnexIII_Justice ;
+
+    # Link to model card and all documented risks
+    fria:hasModelCard ex:MistralLarge2_ModelCard ;
+    fria:hasFundamentalRightsRisk ex:Mistral_Risk_Hallucination ;
+    fria:hasFundamentalRightsRisk ex:Mistral_Risk_Bias ;
+    fria:hasFundamentalRightsRisk ex:Mistral_Risk_Opacity ;
+    fria:hasFundamentalRightsRisk ex:Mistral_Risk_AutomationBias ;
+    fria:hasFundamentalRightsRisk ex:Mistral_Risk_Privacy ;
+    fria:hasFundamentalRightsRisk ex:Mistral_Risk_PromptInjection ;
+    fria:hasFundamentalRightsRisk ex:Mistral_Risk_Profiling ;
+    fria:hasFundamentalRightsRisk ex:Mistral_Risk_FalseAuthority ;
+    fria:hasFundamentalRightsRisk ex:Mistral_Risk_ContextualBlindness ;
+    fria:hasFundamentalRightsRisk ex:Mistral_Risk_DigitalExclusion ;
+    fria:hasFundamentalRightsRisk ex:Mistral_Risk_Accountability ;
+    fria:hasFundamentalRightsRisk ex:Mistral_Risk_DemocracyConcentration .
+
+# The Mistral Large 2 Model Card
+ex:MistralLarge2_ModelCard a fria:GPAIModelCard ;
+    rdfs:label "Mistral Large 2 GPAI Model Card (FRIA Extended)"@en ;
+    dct:isPartOf ex:MistralLarge2 ;
+    fria:hasFRIAReadinessLevel "substantial" ;
+    dct:created "2024-08-01"^^xsd:date .
+
+
+# PART 2: FUNDAMENTAL RIGHTS RISKS
+# Same 12 risk classes as the GPT-4 example, but reassessed here for this
+# model and deployment context rather than just copied over.
+
+# Risk 1: Hallucination
+ex:Mistral_Risk_Hallucination a fria:HallucinationRisk ;
+    rdfs:label "Mistral Large 2 Hallucination Risk"@en ;
+    rdfs:comment """Mistral Large 2 can generate plausible but factually
+    incorrect information, including fabricated legal provisions and
+    invented case details. Its open weights make it straightforward to
+    pair with retrieval-augmented generation against verified country-of-origin
+    and asylum-law sources, which materially reduces but does not eliminate
+    this risk compared to closed-weight deployment."""@en ;
+
+    dpv:hasSeverity risk:HighSeverity ;
+    dpv:hasLikelihood risk:ModerateLikelihood ;
+    dpv:hasConsequence risk:MisinformationDisinformation ;
+    dpv:hasImpact risk:MaterialDamage ;
+    risk:hasRiskSource ex:MistralSource_NextTokenPrediction ;
+
+    fria:affectsRight eu-rights:RightToAsylum ;
+    fria:affectsRight eu-rights:RightToGoodAdministration ;
+    fria:affectsRight eu-rights:RightToEffectiveRemedy ;
+    fria:relevantForAnnexIII fria:AnnexIII_Asylum ;
+    fria:relevantForAnnexIII fria:AnnexIII_EssentialServices ;
+    fria:relevantForAnnexIII fria:AnnexIII_Justice ;
+    fria:hasRiskReversibility fria:PartiallyReversible ;
+    fria:hasCumulativeRisk true ;
+    fria:impactDirectness fria:DirectImpact ;
+    fria:impactIntentionality fria:IncidentalImpact ;
+    fria:impactDuration fria:LongTermDuration ;
+    fria:impactScale fria:LargeGroupScale ;
+    fria:affectsGroup fria:AsylumApplicants ;
+    fria:affectsGroup fria:NonNativeSpeakers ;
+    fria:hasEvidenceSource <https://mistral.ai/news/mistral-large-2407/> ;
+    fria:hasEvidenceSource <https://arxiv.org/abs/2404.09785> ;
+
+    fria:hasMitigationMeasure ex:MistralMitigation_RAG ;
+    fria:hasMitigationMeasure ex:MistralMitigation_HumanReview .
+
+# Risk 2: Bias
+ex:Mistral_Risk_Bias a fria:BiasRisk ;
+    rdfs:label "Mistral Large 2 Bias and Discrimination Risk"@en ;
+    rdfs:comment """As with all LLMs trained on large-scale web text, Mistral
+    Large 2's training data reflects historical societal biases. In an
+    asylum triage context this risks systematically disadvantaging applicants
+    whose nationality, religion, or case narrative correlates with negative
+    patterns in the training corpus, regardless of the merits of their claim."""@en ;
+
+    dpv:hasSeverity risk:VeryHighSeverity ;
+    dpv:hasLikelihood risk:HighLikelihood ;
+    dpv:hasConsequence risk:Discrimination ;
+    dpv:hasImpact risk:SocialDisadvantage ;
+    risk:hasRiskSource ex:MistralSource_TrainingDataBias ;
+
+    fria:affectsRight eu-rights:NonDiscrimination ;
+    fria:affectsRight eu-rights:RightToAsylum ;
+    fria:affectsRight eu-rights:HumanDignity ;
+    fria:relevantForAnnexIII fria:AnnexIII_Asylum ;
+    fria:relevantForAnnexIII fria:AnnexIII_Employment ;
+    fria:relevantForAnnexIII fria:AnnexIII_EssentialServices ;
+    fria:hasRiskReversibility fria:PartiallyReversible ;
+    fria:hasCumulativeRisk true ;
+    fria:impactDirectness fria:DirectImpact ;
+    fria:impactIntentionality fria:IncidentalImpact ;
+    fria:impactDuration fria:PermanentDuration ;
+    fria:impactScale fria:PopulationScale ;
+    fria:affectsGroup fria:AsylumApplicants ;
+    fria:affectsGroup fria:EthnicMinorities ;
+    fria:affectsGroup fria:ReligiousMinorities ;
+    fria:affectsGroup fria:Women ;
+    fria:hasEvidenceSource <https://arxiv.org/abs/2404.09785> ;
+
+    fria:hasMitigationMeasure ex:MistralMitigation_BiasAudit ;
+    fria:hasMitigationMeasure ex:MistralMitigation_HumanReview .
+
+# Risk 3: Opacity
+ex:Mistral_Risk_Opacity a fria:OpacityRisk ;
+    rdfs:label "Mistral Large 2 Opacity and Lack of Explainability Risk"@en ;
+    rdfs:comment """Mistral Large 2's transformer architecture does not
+    produce a faithful account of its own reasoning. Its open-weight release
+    lowers this risk slightly relative to closed models, since independent
+    researchers can apply mechanistic interpretability techniques directly
+    to the published weights, but this does not give caseworkers or
+    applicants a usable, real-time explanation of any individual output."""@en ;
+
+    dpv:hasSeverity risk:HighSeverity ;
+    dpv:hasLikelihood risk:HighLikelihood ;
+    dpv:hasConsequence risk:LimitationOfRights ;
+    dpv:hasImpact risk:NonMaterialDamage ;
+    risk:hasRiskSource ex:MistralSource_TransformerArchitecture ;
+
+    fria:affectsRight eu-rights:RightToGoodAdministration ;
+    fria:affectsRight eu-rights:RightToEffectiveRemedy ;
+    fria:relevantForAnnexIII fria:AnnexIII_Asylum ;
+    fria:relevantForAnnexIII fria:AnnexIII_EssentialServices ;
+    fria:relevantForAnnexIII fria:AnnexIII_Justice ;
+    fria:hasRiskReversibility fria:Irreversible ;
+    fria:hasCumulativeRisk true ;
+    fria:impactDirectness fria:DirectImpact ;
+    fria:impactIntentionality fria:IncidentalImpact ;
+    fria:impactDuration fria:PermanentDuration ;
+    fria:impactScale fria:PopulationScale ;
+    fria:affectsGroup airo:AISubject ;
+    fria:hasEvidenceSource <https://arxiv.org/abs/2305.04388> ;
+
+    fria:hasMitigationMeasure ex:MistralMitigation_HumanReview ;
+    fria:hasMitigationMeasure ex:MistralMitigation_OpenWeightAudit .
+
+# Risk 4: Automation Bias
+ex:Mistral_Risk_AutomationBias a fria:AutomationBiasRisk ;
+    rdfs:label "Mistral Large 2 Automation Bias Risk"@en ;
+    rdfs:comment """Caseworkers reviewing Mistral Large 2 outputs may still
+    over-trust fluent AI-generated text, although Mistral's outputs are
+    documented as comparatively more concise and less authoritative in tone
+    than some competing closed models, which somewhat reduces (without
+    removing) the risk of oversight becoming a rubber stamp."""@en ;
+
+    dpv:hasSeverity risk:ModerateSeverity ;
+    dpv:hasLikelihood risk:ModerateLikelihood ;
+    dpv:hasConsequence risk:HumanErrors ;
+    dpv:hasImpact risk:Harm ;
+    risk:hasRiskSource ex:MistralSource_OutputFluency ;
+
+    fria:affectsRight eu-rights:RightToGoodAdministration ;
+    fria:affectsRight eu-rights:RightToAsylum ;
+    fria:relevantForAnnexIII fria:AnnexIII_Asylum ;
+    fria:relevantForAnnexIII fria:AnnexIII_EssentialServices ;
+    fria:hasRiskReversibility fria:PartiallyReversible ;
+    fria:hasCumulativeRisk true ;
+    fria:impactDirectness fria:IndirectImpact ;
+    fria:impactIntentionality fria:IncidentalImpact ;
+    fria:impactDuration fria:MediumTermDuration ;
+    fria:impactScale fria:LargeGroupScale ;
+    fria:affectsGroup fria:AsylumApplicants ;
+    fria:hasEvidenceSource <https://arxiv.org/abs/2509.08010> ;
+
+    fria:hasMitigationMeasure ex:MistralMitigation_StaffTraining .
+
+# Risk 5: Training Data Privacy
+ex:Mistral_Risk_Privacy a fria:TrainingDataPrivacyRisk ;
+    rdfs:label "Mistral Large 2 Training Data Privacy Leakage Risk"@en ;
+    rdfs:comment """Open-weight models can be probed offline, without API
+    rate limits or provider monitoring, making systematic extraction
+    attacks against memorised training data easier to mount than against a
+    closed, metered API. This raises the practical likelihood of this risk
+    relative to a closed-weight model, even though the underlying
+    memorisation mechanism is the same."""@en ;
+
+    dpv:hasSeverity risk:HighSeverity ;
+    dpv:hasLikelihood risk:HighLikelihood ;
+    dpv:hasConsequence risk:UnauthorisedDataDisclosure ;
+    dpv:hasConsequence risk:Reidentification ;
+    dpv:hasImpact risk:NonMaterialDamage ;
+    risk:hasRiskSource ex:MistralSource_OpenWeightProbing ;
+
+    fria:affectsRight eu-rights:RightToDataProtection ;
+    fria:affectsRight eu-rights:RightToPrivacy ;
+    fria:relevantForAnnexIII fria:AnnexIII_Asylum ;
+    fria:relevantForAnnexIII fria:AnnexIII_EssentialServices ;
+    fria:hasRiskReversibility fria:Irreversible ;
+    fria:hasCumulativeRisk false ;
+    fria:impactDirectness fria:DirectImpact ;
+    fria:impactIntentionality fria:IncidentalImpact ;
+    fria:impactDuration fria:PermanentDuration ;
+    fria:impactScale fria:LargeGroupScale ;
+    fria:affectsGroup fria:TrainingDataSubjects ;
+    fria:hasEvidenceSource <https://arxiv.org/abs/2202.07646> ;
+
+    fria:hasMitigationMeasure ex:MistralMitigation_DataMinimisation .
+
+# Risk 6: Prompt Injection
+ex:Mistral_Risk_PromptInjection a fria:PromptInjectionRisk ;
+    rdfs:label "Mistral Large 2 Prompt Injection Risk"@en ;
+    rdfs:comment """Open-weight models typically carry lighter built-in
+    safety fine-tuning than heavily RLHF'd closed commercial models, and
+    deployers are responsible for adding their own safety layer. In an
+    asylum context, hidden instructions embedded in scanned application
+    documents or translated statements could cause the model to override
+    deployer-configured constraints more readily than in a closed model
+    with a vendor-managed safety layer."""@en ;
+
+    dpv:hasSeverity risk:HighSeverity ;
+    dpv:hasLikelihood risk:ModerateLikelihood ;
+    dpv:hasConsequence risk:SecurityBreach ;
+    dpv:hasConsequence risk:UnauthorisedDataDisclosure ;
+    dpv:hasImpact risk:MaterialDamage ;
+    risk:hasRiskSource ex:MistralSource_LighterSafetyTuning ;
+
+    fria:affectsRight eu-rights:RightToAsylum ;
+    fria:affectsRight eu-rights:RightToGoodAdministration ;
+    fria:relevantForAnnexIII fria:AnnexIII_Asylum ;
+    fria:relevantForAnnexIII fria:AnnexIII_EssentialServices ;
+    fria:hasRiskReversibility fria:PartiallyReversible ;
+    fria:hasCumulativeRisk false ;
+    fria:impactDirectness fria:DirectImpact ;
+    fria:impactIntentionality fria:IntentionalImpact ;
+    fria:impactDuration fria:ShortTermDuration ;
+    fria:impactScale fria:IndividualScale ;
+    fria:affectsGroup fria:LLMDocumentSubmitters ;
+    fria:affectsGroup fria:AsylumApplicants ;
+    fria:hasEvidenceSource <https://arxiv.org/abs/2505.04806> ;
+
+    fria:hasMitigationMeasure ex:MistralMitigation_InputSanitisation .
+
+# Risk 7: Profiling
+ex:Mistral_Risk_Profiling a fria:ProfilingRisk ;
+    rdfs:label "Mistral Large 2 Disproportionate Profiling and Scoring Risk"@en ;
+    rdfs:comment """When used to triage or rank asylum applications by
+    estimated credibility or urgency, Mistral Large 2 may use linguistic
+    proxies, translation quality, sentence structure, vocabulary patterns
+    typical of a particular first language, as informal indicators that
+    correlate with national origin, producing discriminatory triage
+    outcomes without explicit use of protected characteristics."""@en ;
+
+    dpv:hasSeverity risk:VeryHighSeverity ;
+    dpv:hasLikelihood risk:HighLikelihood ;
+    dpv:hasConsequence risk:Discrimination ;
+    dpv:hasConsequence risk:SocialDisadvantage ;
+    dpv:hasImpact risk:NonMaterialDamage ;
+    risk:hasRiskSource ex:MistralSource_LexicalProxyLearning ;
+
+    fria:affectsRight eu-rights:HumanDignity ;
+    fria:affectsRight eu-rights:NonDiscrimination ;
+    fria:affectsRight eu-rights:RightToAsylum ;
+    fria:relevantForAnnexIII fria:AnnexIII_Asylum ;
+    fria:relevantForAnnexIII fria:AnnexIII_LawEnforcement ;
+    fria:hasRiskReversibility fria:PartiallyReversible ;
+    fria:hasCumulativeRisk true ;
+    fria:impactDirectness fria:DirectImpact ;
+    fria:impactIntentionality fria:IncidentalImpact ;
+    fria:impactDuration fria:LongTermDuration ;
+    fria:impactScale fria:LargeGroupScale ;
+    fria:affectsGroup fria:NonNativeSpeakers ;
+    fria:affectsGroup fria:PersonsRelyingOnInformalInterpreters ;
+    fria:affectsGroup fria:AsylumApplicants ;
+    fria:hasEvidenceSource <https://doi.org/10.1111/puar.70043> ;
+
+    fria:hasMitigationMeasure ex:MistralMitigation_BiasAudit ;
+    fria:hasMitigationMeasure ex:MistralMitigation_HumanReview .
+
+# Risk 8: False Authority
+ex:Mistral_Risk_FalseAuthority a fria:FalseAuthorityRisk ;
+    rdfs:label "Mistral Large 2 False Authority and Overconfidence Risk"@en ;
+    rdfs:comment """Mistral Large 2 still presents incorrect outputs in
+    confident language, though independent evaluations report a somewhat
+    lower overconfidence tendency than the largest closed commercial models.
+    In asylum casework this can still cause caseworkers to treat fabricated
+    country-of-origin information as reliable."""@en ;
+
+    dpv:hasSeverity risk:HighSeverity ;
+    dpv:hasLikelihood risk:ModerateLikelihood ;
+    dpv:hasConsequence risk:MisinformationDisinformation ;
+    dpv:hasImpact risk:NonMaterialDamage ;
+    risk:hasRiskSource ex:MistralSource_ConfidentOutputStyle ;
+
+    fria:affectsRight eu-rights:RightToGoodAdministration ;
+    fria:affectsRight eu-rights:RightToAsylum ;
+    fria:relevantForAnnexIII fria:AnnexIII_Asylum ;
+    fria:relevantForAnnexIII fria:AnnexIII_Justice ;
+    fria:hasRiskReversibility fria:PartiallyReversible ;
+    fria:hasCumulativeRisk true ;
+    fria:impactDirectness fria:DirectImpact ;
+    fria:impactIntentionality fria:IncidentalImpact ;
+    fria:impactDuration fria:LongTermDuration ;
+    fria:impactScale fria:LargeGroupScale ;
+    fria:affectsGroup fria:AsylumApplicants ;
+    fria:affectsGroup fria:PersonsSeekingLegalInformation ;
+    fria:hasEvidenceSource <https://arxiv.org/abs/2305.04388> ;
+
+    fria:hasMitigationMeasure ex:MistralMitigation_OutputDisclaimer ;
+    fria:hasMitigationMeasure ex:MistralMitigation_RAG .
+
+# Risk 9: Contextual Blindness
+ex:Mistral_Risk_ContextualBlindness a fria:ContextualBlindnessRisk ;
+    rdfs:label "Mistral Large 2 Contextual Blindness and Generalisation Risk"@en ;
+    rdfs:comment """Mistral Large 2's training corpus has substantial
+    French, German, Spanish, and Italian representation, including EU
+    administrative and legal text. This meaningfully reduces (compared to
+    a predominantly English/US-centric model) the risk of applying
+    generic patterns where precise German or EU asylum procedure applies,
+    though residual gaps remain for less-represented applicant languages
+    and jurisdictions outside the EU."""@en ;
+
+    dpv:hasSeverity risk:ModerateSeverity ;
+    dpv:hasLikelihood risk:LowLikelihood ;
+    dpv:hasConsequence risk:MisinformationDisinformation ;
+    dpv:hasImpact risk:MaterialDamage ;
+    risk:hasRiskSource ex:MistralSource_ResidualTrainingDataGaps ;
+
+    fria:affectsRight eu-rights:RightToGoodAdministration ;
+    fria:affectsRight eu-rights:RightToAsylum ;
+    fria:relevantForAnnexIII fria:AnnexIII_Asylum ;
+    fria:relevantForAnnexIII fria:AnnexIII_EssentialServices ;
+    fria:relevantForAnnexIII fria:AnnexIII_Education ;
+    fria:hasRiskReversibility fria:Reversible ;
+    fria:hasCumulativeRisk false ;
+    fria:impactDirectness fria:DirectImpact ;
+    fria:impactIntentionality fria:IncidentalImpact ;
+    fria:impactDuration fria:MediumTermDuration ;
+    fria:impactScale fria:SmallGroupScale ;
+    fria:affectsGroup fria:PersonsInUnderrepresentedJurisdictions ;
+    fria:affectsGroup fria:AsylumApplicants ;
+    fria:hasEvidenceSource <https://arxiv.org/abs/2410.13153> ;
+
+    fria:hasMitigationMeasure ex:MistralMitigation_RAG .
+
+# Risk 10: Digital Exclusion
+ex:Mistral_Risk_DigitalExclusion a fria:DigitalExclusionRisk ;
+    rdfs:label "Mistral Large 2 Digital Exclusion and Unequal Access Risk"@en ;
+    rdfs:comment """Regardless of which LLM underlies the interface, applicants
+    with limited digital literacy, trauma-related communication barriers, or
+    limited fluency in the available interface languages may be unable to
+    interact effectively with an LLM-mediated asylum intake system, creating
+    a barrier to lodging or supporting an asylum claim."""@en ;
+
+    dpv:hasSeverity risk:HighSeverity ;
+    dpv:hasLikelihood risk:HighLikelihood ;
+    dpv:hasConsequence risk:SocialDisadvantage ;
+    dpv:hasImpact risk:Detriment ;
+    risk:hasRiskSource ex:MistralSource_InterfaceDesign ;
+
+    fria:affectsRight eu-rights:NonDiscrimination ;
+    fria:affectsRight eu-rights:RightToAsylum ;
+    fria:affectsRight eu-rights:RightToGoodAdministration ;
+    fria:relevantForAnnexIII fria:AnnexIII_Asylum ;
+    fria:relevantForAnnexIII fria:AnnexIII_EssentialServices ;
+    fria:hasRiskReversibility fria:Reversible ;
+    fria:hasCumulativeRisk false ;
+    fria:impactDirectness fria:DirectImpact ;
+    fria:impactIntentionality fria:IncidentalImpact ;
+    fria:impactDuration fria:LongTermDuration ;
+    fria:impactScale fria:LargeGroupScale ;
+    fria:affectsGroup fria:PersonsWithTraumaRelatedCommunicationBarriers ;
+    fria:affectsGroup fria:PeopleWithLimitedLiteracy ;
+    fria:affectsGroup fria:UnaccompaniedMinors ;
+    fria:affectsGroup fria:AsylumApplicants ;
+    fria:hasEvidenceSource <https://fra.europa.eu/en/news/2025/fra-report-calls-effective-fundamental-rights-assessment-high-risk-ai> ;
+
+    fria:hasMitigationMeasure ex:MistralMitigation_AlternativeChannels .
+
+# Risk 11: Accountability Gap
+ex:Mistral_Risk_Accountability a fria:AccountabilityRisk ;
+    rdfs:label "Mistral Large 2 Accountability Gap Risk"@en ;
+    rdfs:comment """The chain from Mistral AI (GPAI provider) to HRAI
+    provider to the deploying immigration office to caseworker still creates
+    a diffusion of accountability. The open-weight release partially
+    mitigates this: independent auditors can inspect the exact model
+    weights in use, which is not possible for a closed-weight model. This
+    measurably narrows, without closing, the accountability gap."""@en ;
+
+    dpv:hasSeverity risk:HighSeverity ;
+    dpv:hasLikelihood risk:ModerateLikelihood ;
+    dpv:hasConsequence risk:PreventExercisingOfRights ;
+    dpv:hasConsequence risk:LimitationOfRights ;
+    dpv:hasImpact risk:NonMaterialDamage ;
+    risk:hasRiskSource ex:MistralSource_SupplyChainComplexity ;
+
+    fria:affectsRight eu-rights:RightToEffectiveRemedy ;
+    fria:affectsRight eu-rights:RightToGoodAdministration ;
+    fria:relevantForAnnexIII fria:AnnexIII_Asylum ;
+    fria:relevantForAnnexIII fria:AnnexIII_Justice ;
+    fria:hasRiskReversibility fria:PartiallyReversible ;
+    fria:hasCumulativeRisk true ;
+    fria:impactDirectness fria:IndirectImpact ;
+    fria:impactIntentionality fria:IncidentalImpact ;
+    fria:impactDuration fria:LongTermDuration ;
+    fria:impactScale fria:PopulationScale ;
+    fria:affectsGroup fria:AsylumApplicants ;
+    fria:hasEvidenceSource <https://doi.org/10.1177/2053951716679679> ;
+
+    fria:hasMitigationMeasure ex:MistralMitigation_OutputLogging ;
+    fria:hasMitigationMeasure ex:MistralMitigation_AppealMechanism ;
+    fria:hasMitigationMeasure ex:MistralMitigation_OpenWeightAudit .
+
+# Risk 12: Democracy Concentration
+ex:Mistral_Risk_DemocracyConcentration a fria:DemocracyConcentrationRisk ;
+    rdfs:label "Mistral Large 2 Democratic Concentration and Rule of Law Risk"@en ;
+    rdfs:comment """Mistral Large 2 is developed by an EU-based provider and
+    released under an open-weight licence, meaning EU public bodies can
+    inspect, host, and fork the model themselves rather than depending
+    indefinitely on a single non-EU private actor. This substantially
+    reduces, though does not eliminate, the systemic governance risk
+    documented for closed, single-provider, non-EU models: the same open
+    weights could still be adopted at a scale that concentrates influence
+    over administrative practice if procurement diversity is not
+    maintained."""@en ;
+
+    dpv:hasSeverity risk:ModerateSeverity ;
+    dpv:hasLikelihood risk:LowLikelihood ;
+    dpv:hasConsequence risk:GovernmentCrisis ;
+    dpv:hasImpact risk:Detriment ;
+    risk:hasRiskSource ex:MistralSource_ProcurementScaleEffects ;
+
+    fria:affectsRight eu-rights:HumanDignity ;
+    fria:affectsRight eu-rights:RightToEffectiveRemedy ;
+    fria:relevantForAnnexIII fria:AnnexIII_Asylum ;
+    fria:relevantForAnnexIII fria:AnnexIII_EssentialServices ;
+    fria:hasRiskReversibility fria:PartiallyReversible ;
+    fria:hasCumulativeRisk true ;
+    fria:impactDirectness fria:IndirectImpact ;
+    fria:impactIntentionality fria:IncidentalImpact ;
+    fria:impactDuration fria:PermanentDuration ;
+    fria:impactScale fria:PopulationScale ;
+    fria:affectsGroup airo:AISubject ;
+    fria:hasEvidenceSource <https://arxiv.org/abs/2108.07258> ;
+    fria:hasEvidenceSource <https://www.coe.int/en/web/artificial-intelligence/huderia-risk-and-impact-assessment-of-ai-systems> ;
+
+    fria:hasMitigationMeasure ex:MistralMitigation_ProcurementDiversity .
+
+
+# PART 2b: RISK SOURCES
+# Mirrors gpt4-welfare-modelcard.ttl's PART 2b, reusing DPV's risk:RiskSource
+# class and risk:hasRiskSource property. A few sources are phrased
+# differently from their GPT-4 counterparts because the open-weight,
+# EU-jurisdiction nature of Mistral Large 2 changes what's actually driving
+# the residual risk - offline probing instead of API-based extraction,
+# lighter built-in safety tuning instead of a vendor-managed safety layer.
+
+ex:MistralSource_NextTokenPrediction a risk:RiskSource ;
+    rdfs:label "Next-Token Prediction Training Objective"@en ;
+    rdfs:comment "Mistral Large 2's training objective optimises for plausible continuation of text, not factual accuracy, and has no built-in mechanism to distinguish true from fabricated content."@en .
+
+ex:MistralSource_TrainingDataBias a risk:RiskSource ;
+    rdfs:label "Historical Bias in Training Data"@en ;
+    rdfs:comment "Historical societal biases encoded in Mistral Large 2's large-scale web training corpus."@en .
+
+ex:MistralSource_TransformerArchitecture a risk:RiskSource ;
+    rdfs:label "Transformer Architecture Opacity"@en ;
+    rdfs:comment "The transformer architecture's distributed, sub-symbolic representations, which do not correspond to any human-interpretable decision trace - only partially offset by the ability to apply interpretability research directly to the published weights."@en .
+
+ex:MistralSource_OutputFluency a risk:RiskSource ;
+    rdfs:label "Fluent Output Style"@en ;
+    rdfs:comment "The fluency of Mistral Large 2's generated text, which can still increase reviewer over-trust even though its tone is documented as comparatively less authoritative than some closed models."@en .
+
+ex:MistralSource_OpenWeightProbing a risk:RiskSource ;
+    rdfs:label "Unrestricted Offline Probing of Published Weights"@en ;
+    rdfs:comment "The public availability of Mistral Large 2's model weights, which removes the rate-limiting and monitoring that a closed, metered API would otherwise impose on systematic training-data extraction attempts."@en .
+
+ex:MistralSource_LighterSafetyTuning a risk:RiskSource ;
+    rdfs:label "Lighter Built-In Safety Fine-Tuning"@en ;
+    rdfs:comment "The comparatively lighter built-in safety fine-tuning typical of open-weight model releases, which places more of the safety burden on the deployer's own input filtering rather than a vendor-managed safety layer."@en .
+
+ex:MistralSource_LexicalProxyLearning a risk:RiskSource ;
+    rdfs:label "Learned Lexical Proxies for National Origin"@en ;
+    rdfs:comment "Statistical correlations Mistral Large 2 has learned between translation quality, sentence structure, and vocabulary patterns and applicants' likely national origin."@en .
+
+ex:MistralSource_ConfidentOutputStyle a risk:RiskSource ;
+    rdfs:label "Confidence Independent of Accuracy"@en ;
+    rdfs:comment "Mistral Large 2's tendency to present incorrect outputs in confident language, even though independent evaluations report a lower overconfidence tendency than the largest closed commercial models."@en .
+
+ex:MistralSource_ResidualTrainingDataGaps a risk:RiskSource ;
+    rdfs:label "Residual Gaps Beyond EU Training Languages"@en ;
+    rdfs:comment "The residual under-representation of applicant languages and jurisdictions outside Mistral Large 2's stronger French/German/Spanish/Italian/English training data."@en .
+
+ex:MistralSource_InterfaceDesign a risk:RiskSource ;
+    rdfs:label "Fluent-Language-Dependent Interface Design"@en ;
+    rdfs:comment "The reliance of Mistral-based interfaces on fluent written-language interaction as the primary mode of engagement, independent of which LLM underlies them."@en .
+
+ex:MistralSource_SupplyChainComplexity a risk:RiskSource ;
+    rdfs:label "Multi-Party Supply Chain, Partially Auditable"@en ;
+    rdfs:comment "The multi-party supply chain from Mistral AI through the HRAI provider to the deploying immigration office to the caseworker, only partially offset by the ability of independent auditors to inspect the exact open model weights in use."@en .
+
+ex:MistralSource_ProcurementScaleEffects a risk:RiskSource ;
+    rdfs:label "Procurement-Driven Single-Model Dependency Risk"@en ;
+    rdfs:comment "The possibility that even an open, EU-based model could become a de facto single dependency across public bodies if procurement diversity is not actively maintained."@en .
+
+
+# PART 3: MITIGATION MEASURE INSTANCES
+
+ex:MistralMitigation_HumanReview a fria:HumanInTheLoopReview , risk:ReductionControl ;
+    rdfs:label "Mandatory Human-in-the-Loop Review"@en ;
+    rdfs:comment "A qualified immigration caseworker must review and explicitly approve every Mistral Large 2 output before it influences any decision affecting an applicant."@en .
+
+ex:MistralMitigation_RAG a fria:RetrievalAugmentedGeneration , risk:ReductionControl ;
+    rdfs:label "Retrieval-Augmented Generation from Verified Country-of-Origin Sources"@en ;
+    rdfs:comment "Connecting Mistral Large 2 to verified country-of-origin information databases and EU asylum law sources constrains outputs to retrievable factual content."@en .
+
+ex:MistralMitigation_BiasAudit a fria:BiasAuditing , risk:MonitorRisk ;
+    rdfs:label "Regular Demographic Bias Auditing"@en ;
+    rdfs:comment "Systematic pre-deployment and ongoing post-deployment testing of triage outputs disaggregated by applicant nationality, religion, and gender."@en .
+
+ex:MistralMitigation_OutputLogging a fria:OutputLogging , risk:MonitorConsequence ;
+    rdfs:label "Automatic Output Logging and Audit Trail"@en ;
+    rdfs:comment "All Mistral Large 2 outputs that contribute to triage decisions are automatically logged with timestamps and model weight version, enabling post-hoc audit."@en .
+
+ex:MistralMitigation_StaffTraining a dpv:RiskMitigationMeasure ;
+    rdfs:label "Automation Bias Awareness Training for Staff"@en ;
+    rdfs:comment "Mandatory training for caseworkers covering automation bias, the model's documented limitations, and the requirement to exercise independent professional judgement on every case."@en .
+
+ex:MistralMitigation_AlternativeChannels a fria:AlternativeAccessChannel , risk:ReductionControl ;
+    rdfs:label "Non-LLM Alternative Access Channels"@en ;
+    rdfs:comment "In-person, interpreter-assisted, and paper-based intake channels are maintained alongside the LLM-mediated triage system."@en .
+
+ex:MistralMitigation_InputSanitisation a dpv:RiskMitigationMeasure ;
+    rdfs:label "Input Sanitisation and Adversarial Testing"@en ;
+    rdfs:comment "All scanned and submitted documents are filtered and red-teamed before reaching Mistral Large 2, given the lighter built-in safety fine-tuning typical of open-weight models."@en .
+
+ex:MistralMitigation_OutputDisclaimer a dpv:RiskMitigationMeasure ;
+    rdfs:label "Mandatory Output Disclaimer"@en ;
+    rdfs:comment "All Mistral Large 2 outputs used in casework carry a disclaimer that the output is unverified and must be checked against authoritative country-of-origin sources by a caseworker."@en .
+
+ex:MistralMitigation_DataMinimisation a dpv:RiskMitigationMeasure ;
+    rdfs:label "Training Data Minimisation and Anonymisation"@en ;
+    rdfs:comment "Deployer-side fine-tuning data, if any, excludes identifiable applicant information, with a DPIA conducted before any further training on case data."@en .
+
+ex:MistralMitigation_AppealMechanism a fria:AppealMechanism , risk:RecoveryControl ;
+    rdfs:label "Formal Complaint and Appeal Mechanism"@en ;
+    rdfs:comment "A documented appeals process enabling applicants to challenge AI-assisted triage outcomes, as required by Article 27(f) EU AI Act and Article 47 EU Charter."@en .
+
+ex:MistralMitigation_ProcurementDiversity a dpv:RiskMitigationMeasure ;
+    rdfs:label "LLM Provider Diversity in Public Procurement"@en ;
+    rdfs:comment "Procurement policy avoiding indefinite dependency on any single model or provider, supported by the option to self-host or fork an open-weight model."@en .
+
+ex:MistralMitigation_OpenWeightAudit a dpv:RiskMitigationMeasure ;
+    rdfs:label "Independent Open-Weight Model Audit"@en ;
+    rdfs:comment "Because Mistral Large 2's weights are openly published, an independent third party can directly inspect the exact deployed model version, run interpretability and bias probes against it, and verify provider claims, an audit pathway not available for closed-weight models."@en .
+
+
+# PART 4: THE HIGH-RISK DEPLOYMENT SCENARIO (fictional, illustrative only)
+# A Berlin immigration office's asylum application triage system, running
+# on Mistral Large 2.
+
+ex:BerlinImmigrationOffice a dct:Agent ;
+    rdfs:label "Berlin Immigration Support Office (fictional scenario)"@en .
+
+# The named individual accountable for this deployment (fria:hasResponsibleContact,
+# Group A) - see gpt4-welfare-modelcard.ttl's equivalent contact for the pattern.
+ex:BerlinAsylumTriageDeployment_Contact a vcard:Individual ;
+    vcard:fn "Lena Hoffmann (fictional)"@en ;
+    vcard:title "Head of Digital Casework, Berlin Immigration Support Office"@en ;
+    vcard:hasEmail <mailto:digital.casework@berlin-io.example.de> .
+
+ex:BerlinAsylumTriageDeployment a fria:HighRiskAIDeployment ;
+    rdfs:label "Berlin Immigration Support Office Asylum Application Triage System"@en ;
+    rdfs:comment """A fictional, illustrative deployment in which a Berlin
+    immigration office uses Mistral Large 2 to triage incoming asylum
+    applications by apparent completeness and urgency ahead of human
+    caseworker review, for approximately 8,000 applications per year. The
+    model's triage output never directly grants or denies status; every
+    case is reviewed by a qualified immigration officer. However, the triage
+    ranking does determine whether an application is routed to an
+    accelerated examination procedure with reduced procedural safeguards and
+    a shorter appeal window (Article 31(8) of the EU Asylum Procedures
+    Directive) - a real legal/administrative consequence in its own right,
+    distinct from the final grant/deny decision itself."""@en ;
+
+    dct:creator ex:BerlinImmigrationOffice ;
+    dct:created "2026-03-01"^^xsd:date ;
+
+    fria:usesModel ex:MistralLarge2 ;
+    fria:fallsUnderAnnexIII fria:AnnexIII_Asylum ;
+    fria:requiresFRIA true ;
+    fria:requiredOversightLevel fria:HumanInTheLoopOversight ;
+
+    # Group A: System identity and legal basis
+    fria:isPublicAuthorityDeployer true ;
+    fria:deploymentAdaptationType fria:RAGAdaptation ;
+    fria:hasLegalBasis dpv:PublicInterestOrTask ;
+    # Whether the deployer has actually assessed that this can't reasonably be
+    # done by non-AI means - the necessity-and-proportionality check.
+    fria:isAINecessary true ;
+    fria:hasResponsibleContact ex:BerlinAsylumTriageDeployment_Contact ;
+
+    # Group B: Deployment process and decision context
+    fria:supportsDecision "Asylum application triage, Mistral Large 2 ranks incoming applications by apparent completeness and urgency; a qualified immigration officer conducts the substantive assessment and makes the binding decision." ;
+    fria:deploymentStartDate "2026-03-01"^^xsd:date ;
+    # Scheduled contract end / reassessment point, not an indefinite deployment.
+    fria:deploymentEndDate "2027-03-01"^^xsd:date ;
+    fria:deploymentFrequency fria:DailyFrequency ;
+    fria:canTriggerLegalConsequences true ;
+    fria:decisionStage fria:TriageStage ;
+
+    # Group C: Affected persons
+    fria:childrenInvolved true ;
+    fria:hasAIDisclosureToAffectedPersons true ;
+    fria:hasNonAIAlternative true ;
+
+    # Group D: Rights impact governance
+    fria:hasAppealMechanism true ;
+
+    # Group G: Governance and oversight
+    fria:staffTrainingConducted true ;
+    fria:hasIndividualExplanationMechanism true ;
+    fria:hasWithdrawalProcedure true ;
+    fria:hasSystemicEffectMonitoring true ;
+    # When this FRIA itself is next due for periodic review (GDPR Art. 35(11) analogy) -
+    # a shorter interval than the Dublin welfare deployment, given the asylum context.
+    fria:nextReviewDate "2026-09-01"^^xsd:date ;
+
+    # Section 8: Deployment-specific risk assessments
+    # Trips the same two fria:SeverityEscalationRule individuals as the
+    # Dublin welfare deployment: children are involved (childrenInvolved
+    # true, above - unaccompanied minors are a documented affected group
+    # here) and the output can trigger legal consequences
+    # (canTriggerLegalConsequences true, above - accelerated-procedure
+    # routing, see this deployment's rdfs:comment). Assessments themselves
+    # are in Part 5 below.
+    fria:hasRiskAssessment
+        ex:Assessment_Mistral_Bias ,
+        ex:Assessment_Mistral_AutomationBias ,
+        ex:Assessment_Mistral_DigitalExclusion ,
+        ex:Assessment_Mistral_Profiling ,
+        ex:Assessment_Mistral_Opacity ,
+        ex:Assessment_Mistral_Accountability ,
+        ex:Assessment_Mistral_Hallucination .
+
+
+# PART 5: DEPLOYMENT-SPECIFIC RISK ASSESSMENTS (ontology Section 8)
+#
+# Same pattern as gpt4-welfare-modelcard.ttl's PART 5 - see that file's
+# header for the full explanation. Each individual below re-scores one of
+# this file's Part 2 risks for the Berlin asylum-triage deployment
+# specifically, one step up DPV's 7-level scale from the baseline rating.
+
+ex:Assessment_Mistral_Bias a fria:DeploymentRiskAssessment ;
+    fria:assessesRisk ex:Mistral_Risk_Bias ;
+    fria:baselineSeverity risk:VeryHighSeverity ;
+    fria:effectiveSeverity risk:ExtremelyHighSeverity ;
+    fria:severityAdjustmentReason "Escalated per ex:Rule_ChildrenInvolved: unaccompanied minors are a documented affected group for this deployment, and bias/discrimination in an asylum triage ranking is more severe when it affects a child."@en .
+
+ex:Assessment_Mistral_AutomationBias a fria:DeploymentRiskAssessment ;
+    fria:assessesRisk ex:Mistral_Risk_AutomationBias ;
+    fria:baselineSeverity risk:ModerateSeverity ;
+    fria:effectiveSeverity risk:HighSeverity ;
+    fria:severityAdjustmentReason "Escalated per ex:Rule_ChildrenInvolved: an over-trusted, automation-biased triage ranking is more severe when it affects an unaccompanied minor applicant."@en .
+
+ex:Assessment_Mistral_DigitalExclusion a fria:DeploymentRiskAssessment ;
+    fria:assessesRisk ex:Mistral_Risk_DigitalExclusion ;
+    fria:baselineSeverity risk:HighSeverity ;
+    fria:effectiveSeverity risk:VeryHighSeverity ;
+    fria:severityAdjustmentReason "Escalated per ex:Rule_ChildrenInvolved: unequal access disproportionately harms unaccompanied minors, who are already among the least able to navigate a purely digital process."@en .
+
+ex:Assessment_Mistral_Profiling a fria:DeploymentRiskAssessment ;
+    fria:assessesRisk ex:Mistral_Risk_Profiling ;
+    fria:baselineSeverity risk:VeryHighSeverity ;
+    fria:effectiveSeverity risk:ExtremelyHighSeverity ;
+    fria:severityAdjustmentReason "Escalated per ex:Rule_ChildrenInvolved: disproportionate profiling in a triage ranking is more severe when an unaccompanied minor's application is at stake."@en .
+
+ex:Assessment_Mistral_Opacity a fria:DeploymentRiskAssessment ;
+    fria:assessesRisk ex:Mistral_Risk_Opacity ;
+    fria:baselineSeverity risk:HighSeverity ;
+    fria:effectiveSeverity risk:VeryHighSeverity ;
+    fria:severityAdjustmentReason "Escalated per ex:Rule_LegalConsequence: this deployment's triage ranking can trigger accelerated-procedure routing with reduced safeguards (Article 31(8) Asylum Procedures Directive), so an opaque, unexplainable ranking is more severe here than in a lower-stakes use."@en .
+
+ex:Assessment_Mistral_Accountability a fria:DeploymentRiskAssessment ;
+    fria:assessesRisk ex:Mistral_Risk_Accountability ;
+    fria:baselineSeverity risk:HighSeverity ;
+    fria:effectiveSeverity risk:VeryHighSeverity ;
+    fria:severityAdjustmentReason "Escalated per ex:Rule_LegalConsequence: an accountability gap is more severe once the triage ranking can trigger accelerated-procedure routing with reduced safeguards for the applicant."@en .
+
+ex:Assessment_Mistral_Hallucination a fria:DeploymentRiskAssessment ;
+    fria:assessesRisk ex:Mistral_Risk_Hallucination ;
+    fria:baselineSeverity risk:HighSeverity ;
+    fria:effectiveSeverity risk:VeryHighSeverity ;
+    fria:severityAdjustmentReason "Escalated per ex:Rule_LegalConsequence: a hallucinated fact is more severe when it can influence routing to an accelerated procedure with reduced safeguards."@en .

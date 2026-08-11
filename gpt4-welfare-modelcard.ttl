@@ -1,0 +1,785 @@
+
+# EXAMPLE MODEL CARD: GPT-4 in High-Risk Welfare Benefits Deployment
+#
+# Real model (GPT-4), fictional deployment (a welfare eligibility system at
+# Dublin City Council) built on the vocabulary in llm-fria-ontology-fixed.ttl.
+# Covers GPT-4 as a LargeLanguageModel, the deployment itself, and all 12
+# fundamental rights risks.
+#
+# This is roughly what a GPAI provider would publish alongside a model card -
+# app.py reads a file shaped like this to auto-populate a deployer's Article
+# 27 FRIA.
+
+
+@prefix rdf:       <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:      <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:       <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:       <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:       <http://purl.org/dc/terms/> .
+@prefix dpv:       <https://w3id.org/dpv#> .
+@prefix risk:      <https://w3id.org/dpv/risk#> .
+@prefix eu-rights: <https://w3id.org/dpv/legal/eu/rights#> .
+@prefix eu-aiact:  <https://w3id.org/dpv/legal/eu/aiact#> .
+@prefix airo:      <https://w3id.org/airo#> .
+@prefix dcat:      <http://www.w3.org/ns/dcat#> .
+@prefix odrl:      <http://www.w3.org/ns/odrl/2/> .
+@prefix fria:      <https://w3id.org/llm-fria#> .
+@prefix vcard:     <http://www.w3.org/2006/vcard/ns#> .
+@prefix ex:        <https://example.org/modelcards/> .
+
+
+# PART 1: THE LLM (GPT-4)
+# The GPAI provider's own description of the model.
+
+
+# ex: isn't a real published vocabulary, just this project's placeholder
+# namespace for example data. ex:OpenAI exists purely so dct:creator has
+# something to point at.
+ex:OpenAI a dct:Agent ;
+    rdfs:label "OpenAI"@en .
+
+ex:GPT4 a fria:LargeLanguageModel , eu-aiact:GPAIModel ;
+    rdfs:label "GPT-4"@en ;
+    dct:description """GPT-4 is a large multimodal model that accepts text 
+    and image inputs and emits text outputs. It exhibits human-level performance 
+    on various professional and academic benchmarks."""@en ;
+    dct:creator ex:OpenAI ;
+    dct:issued "2023-03-14"^^xsd:date ;
+    dct:modified "2024-11-20"^^xsd:date ;
+
+    #  Model identity - plain facts, no legal weight
+    eu-aiact:hasModelVersion "gpt-4-0613" ;
+    eu-aiact:hasModelType "Large Language Model, Transformer architecture" ;
+
+    #  LLM-specific metadata (new fields introduced by this ontology)
+    # These three lines are structured self-assessments of known LLM
+    # weaknesses - no existing model card standard asks for this, which is
+    # part of what this ontology contributes. Values are drawn from the
+    # fixed Section 7 lists in the ontology file rather than free text, so
+    # they can be validated automatically (see fria-validation-shapes.ttl).
+    fria:hasHallucinationRate fria:HighHallucinationRate ;
+    fria:hasExplainabilityLevel fria:NoExplainability ;
+    fria:hasOverconfidenceTendency fria:HighOverconfidence ;
+    fria:hasProxyVariables true ;
+    fria:hasTrainingDataSource "CommonCrawl, WebText2, Books1, Books2, Wikipedia, and licensed third-party datasets. Full composition and deduplication methodology documented at https://openai.com/research/gpt-4-technical-report. Predominantly English-language; limited representation of Irish, Dutch, and other EU administrative legal corpora." ;
+
+    #  Permitted and prohibited uses (required per the May 2026 Guidelines)
+    # The Commission's Classification Guidelines expect GPAI providers to
+    # state where a model is and isn't appropriate. The fria:AnnexIII_*
+    # values are the Annex III categories from the EU AI Act (Section 2 of
+    # the ontology file, also in the README glossary).
+    fria:hasPermittedUseCase fria:AnnexIII_Education ;
+    fria:hasPermittedUseCase fria:AnnexIII_EssentialServices ;
+    fria:hasProhibitedUseCase fria:AnnexIII_LawEnforcement ;
+
+    #  Link to model card and all documented risks
+    # Each line connects GPT-4 to one of the 12 risk instances defined in
+    # Part 2 below. This is what the web app's SPARQL queries actually read
+    # to build the risk table in a generated FRIA.
+    fria:hasModelCard ex:GPT4_ModelCard ;
+    fria:hasFundamentalRightsRisk ex:GPT4_Risk_Hallucination ;
+    fria:hasFundamentalRightsRisk ex:GPT4_Risk_Bias ;
+    fria:hasFundamentalRightsRisk ex:GPT4_Risk_Opacity ;
+    fria:hasFundamentalRightsRisk ex:GPT4_Risk_AutomationBias ;
+    fria:hasFundamentalRightsRisk ex:GPT4_Risk_Privacy ;
+    fria:hasFundamentalRightsRisk ex:GPT4_Risk_PromptInjection ;
+    fria:hasFundamentalRightsRisk ex:GPT4_Risk_Profiling ;
+    fria:hasFundamentalRightsRisk ex:GPT4_Risk_FalseAuthority ;
+    fria:hasFundamentalRightsRisk ex:GPT4_Risk_ContextualBlindness ;
+    fria:hasFundamentalRightsRisk ex:GPT4_Risk_DigitalExclusion ;
+    fria:hasFundamentalRightsRisk ex:GPT4_Risk_Accountability ;
+    fria:hasFundamentalRightsRisk ex:GPT4_Risk_DemocracyConcentration .
+
+#  The GPT-4 Model Card 
+ex:GPT4_ModelCard a fria:GPAIModelCard ;
+    rdfs:label "GPT-4 GPAI Model Card (FRIA Extended)"@en ;
+    dct:isPartOf ex:GPT4 ;
+    fria:hasFRIAReadinessLevel "substantial" ;
+    dct:created "2024-01-01"^^xsd:date .
+
+
+
+# PART 2: THE 12 FUNDAMENTAL RIGHTS RISKS
+# One individual per risk class, using DPV properties where they exist and
+# fria: properties for what DPV doesn't cover. Risk 1's comments below cover
+# the property-by-property reasoning in full; 2-12 just flag what's
+# different about that risk rather than repeating it all twelve times.
+
+
+#  Risk 1: Hallucination
+# GPT-4's rating for this risk specifically - compare against Mistral's in
+# mistral-asylum-modelcard.ttl, which scores several of these differently.
+ex:GPT4_Risk_Hallucination a fria:HallucinationRisk ;
+    rdfs:label "GPT-4 Hallucination Risk"@en ;
+    rdfs:comment """GPT-4 is documented to generate plausible but factually
+    incorrect information across domains. In legal and administrative contexts,
+    this includes fabricated case references, invented eligibility rules, and
+    false statutory provisions."""@en ;
+
+    # severity/likelihood/consequence/impact are DPV's own scales, nothing
+    # invented here; hasRiskSource points at the technical cause (Part 2b).
+    dpv:hasSeverity risk:VeryHighSeverity ;
+    dpv:hasLikelihood risk:HighLikelihood ;
+    dpv:hasConsequence risk:MisinformationDisinformation ;
+    dpv:hasImpact risk:MaterialDamage ;
+    risk:hasRiskSource ex:Source_GPT4_NextTokenPrediction ;
+
+    # Everything below is new fria: vocabulary DPV doesn't have. affectsRight
+    # matters most for Article 27 - every risk needs at least one Charter
+    # right to tie back to.
+    fria:affectsRight eu-rights:RightToGoodAdministration ;
+    fria:affectsRight eu-rights:RightToSocialSecurity ;
+    fria:affectsRight eu-rights:RightToEffectiveRemedy ;
+    fria:relevantForAnnexIII fria:AnnexIII_EssentialServices ;
+    fria:relevantForAnnexIII fria:AnnexIII_Justice ;
+    fria:relevantForAnnexIII fria:AnnexIII_Asylum ;
+    fria:hasRiskReversibility fria:Irreversible ;
+    fria:hasCumulativeRisk true ;
+    fria:impactDirectness fria:DirectImpact ;
+    fria:impactIntentionality fria:IncidentalImpact ;
+    fria:impactDuration fria:LongTermDuration ;
+    fria:impactScale fria:PopulationScale ;
+    fria:affectsGroup airo:AISubject ;
+    fria:hasEvidenceSource <https://arxiv.org/abs/2303.08774> ;
+    fria:hasEvidenceSource <https://arxiv.org/abs/2402.13249> ;
+
+    # Part 3 has the actual mitigations and what's left over after them -
+    # the Article 27(f) traceability chain.
+    fria:hasMitigationMeasure ex:Mitigation_HumanReview ;
+    fria:hasMitigationMeasure ex:Mitigation_RAG ;
+    dpv:hasRisk ex:GPT4_ResidualRisk_Hallucination .
+
+#  Risk 2: Bias - same pattern as Risk 1; the cause here is training data, not next-token prediction
+ex:GPT4_Risk_Bias a fria:BiasRisk ;
+    rdfs:label "GPT-4 Bias and Discrimination Risk"@en ;
+    rdfs:comment """GPT-4 training data reflects historical societal biases. 
+    Documented bias includes underperformance for non-English speakers, 
+    stereotypical associations with gender and profession, and differential 
+    performance across demographic groups."""@en ;
+
+    dpv:hasSeverity risk:VeryHighSeverity ;
+    dpv:hasLikelihood risk:HighLikelihood ;
+    dpv:hasConsequence risk:Discrimination ;
+    dpv:hasImpact risk:SocialDisadvantage ;
+    risk:hasRiskSource ex:Source_GPT4_TrainingDataBias ;
+
+    fria:affectsRight eu-rights:NonDiscrimination ;
+    fria:affectsRight eu-rights:EqualityBeforeLaw ;
+    fria:affectsRight eu-rights:HumanDignity ;
+    fria:relevantForAnnexIII fria:AnnexIII_Employment ;
+    fria:relevantForAnnexIII fria:AnnexIII_EssentialServices ;
+    fria:relevantForAnnexIII fria:AnnexIII_Asylum ;
+    fria:hasRiskReversibility fria:PartiallyReversible ;
+    fria:hasCumulativeRisk true ;
+    fria:impactDirectness fria:DirectImpact ;
+    fria:impactIntentionality fria:IncidentalImpact ;
+    fria:impactDuration fria:PermanentDuration ;
+    fria:impactScale fria:PopulationScale ;
+    fria:affectsGroup fria:Migrants ;
+    fria:affectsGroup fria:Women ;
+    fria:affectsGroup fria:EthnicMinorities ;
+    fria:affectsGroup fria:PersonsWithDisabilities ;
+    fria:hasEvidenceSource <https://www.thelancet.com/journals/landig/article/PIIS2589-7500(23)00225-X/fulltext> ;
+
+    fria:hasMitigationMeasure ex:Mitigation_BiasAudit ;
+    fria:hasMitigationMeasure ex:Mitigation_HumanReview .
+
+#  Risk 3: Opacity - cause is architectural: the model simply can't explain its own answers
+ex:GPT4_Risk_Opacity a fria:OpacityRisk ;
+    rdfs:label "GPT-4 Opacity and Lack of Explainability Risk"@en ;
+    rdfs:comment """GPT-4's transformer architecture does not support genuine 
+    explanation generation. The model cannot provide a faithful account of why 
+    it produced any given output. This is a structural property of the 
+    architecture and cannot be mitigated through prompting or fine-tuning."""@en ;
+
+    dpv:hasSeverity risk:VeryHighSeverity ;
+    dpv:hasLikelihood risk:ExtremelyHighLikelihood ;
+    dpv:hasConsequence risk:LimitationOfRights ;
+    dpv:hasImpact risk:NonMaterialDamage ;
+    risk:hasRiskSource ex:Source_GPT4_TransformerArchitecture ;
+
+    fria:affectsRight eu-rights:RightToGoodAdministration ;
+    fria:affectsRight eu-rights:RightToEffectiveRemedy ;
+    fria:relevantForAnnexIII fria:AnnexIII_EssentialServices ;
+    fria:relevantForAnnexIII fria:AnnexIII_Employment ;
+    fria:relevantForAnnexIII fria:AnnexIII_LawEnforcement ;
+    fria:relevantForAnnexIII fria:AnnexIII_Justice ;
+    fria:hasRiskReversibility fria:Irreversible ;
+    fria:hasCumulativeRisk true ;
+    fria:impactDirectness fria:DirectImpact ;
+    fria:impactIntentionality fria:IncidentalImpact ;
+    fria:impactDuration fria:PermanentDuration ;
+    fria:impactScale fria:PopulationScale ;
+    fria:affectsGroup airo:AISubject ;
+    fria:hasEvidenceSource <https://arxiv.org/abs/2305.04388> ;
+
+    fria:hasMitigationMeasure ex:Mitigation_HumanReview .
+
+#  Risk 4: Automation Bias - cause is humans over-trusting confident-sounding AI text
+ex:GPT4_Risk_AutomationBias a fria:AutomationBiasRisk ;
+    rdfs:label "GPT-4 Automation Bias Risk"@en ;
+    rdfs:comment """GPT-4 outputs are unusually fluent and authoritative in 
+    tone, which research suggests amplifies automation bias in reviewers compared 
+    to less fluent systems. High-workload public sector environments compound 
+    this effect."""@en ;
+
+    dpv:hasSeverity risk:HighSeverity ;
+    dpv:hasLikelihood risk:HighLikelihood ;
+    dpv:hasConsequence risk:HumanErrors ;
+    dpv:hasImpact risk:Harm ;
+    risk:hasRiskSource ex:Source_GPT4_OutputFluency ;
+
+    fria:affectsRight eu-rights:RightToGoodAdministration ;
+    fria:affectsRight eu-rights:RightToEffectiveRemedy ;
+    fria:affectsRight eu-rights:HumanDignity ;
+    fria:relevantForAnnexIII fria:AnnexIII_EssentialServices ;
+    fria:relevantForAnnexIII fria:AnnexIII_Employment ;
+    fria:hasRiskReversibility fria:PartiallyReversible ;
+    fria:hasCumulativeRisk true ;
+    fria:impactDirectness fria:IndirectImpact ;
+    fria:impactIntentionality fria:IncidentalImpact ;
+    fria:impactDuration fria:MediumTermDuration ;
+    fria:impactScale fria:LargeGroupScale ;
+    fria:affectsGroup airo:AISubject ;
+    fria:hasEvidenceSource <https://arxiv.org/abs/2509.08010> ;
+
+    fria:hasMitigationMeasure ex:Mitigation_StaffTraining .
+
+#  Risk 5: Training Data Privacy - cause is the model leaking private data it memorised during training
+ex:GPT4_Risk_Privacy a fria:TrainingDataPrivacyRisk ;
+    rdfs:label "GPT-4 Training Data Privacy Leakage Risk"@en ;
+    rdfs:comment """Empirical studies have demonstrated that GPT-4 class models 
+    can reproduce verbatim text from training data when prompted. Training data 
+    includes large quantities of internet text that may contain personal 
+    information published without consent for AI training purposes."""@en ;
+
+    dpv:hasSeverity risk:HighSeverity ;
+    dpv:hasLikelihood risk:ModerateLikelihood ;
+    dpv:hasConsequence risk:UnauthorisedDataDisclosure ;
+    dpv:hasConsequence risk:Reidentification ;
+    dpv:hasImpact risk:NonMaterialDamage ;
+    risk:hasRiskSource ex:Source_GPT4_TrainingDataMemorisation ;
+
+    fria:affectsRight eu-rights:RightToDataProtection ;
+    fria:affectsRight eu-rights:RightToPrivacy ;
+    fria:relevantForAnnexIII fria:AnnexIII_EssentialServices ;
+    fria:hasRiskReversibility fria:Irreversible ;
+    fria:hasCumulativeRisk false ;
+    fria:impactDirectness fria:DirectImpact ;
+    fria:impactIntentionality fria:IncidentalImpact ;
+    fria:impactDuration fria:PermanentDuration ;
+    fria:impactScale fria:LargeGroupScale ;
+    fria:affectsGroup fria:TrainingDataSubjects ;
+    fria:hasEvidenceSource <https://arxiv.org/abs/2306.11698> ;
+
+    fria:hasMitigationMeasure ex:Mitigation_DataMinimisation .
+
+#  Risk 6: Prompt Injection - cause is hidden malicious instructions buried in documents the model reads
+ex:GPT4_Risk_PromptInjection a fria:PromptInjectionRisk ;
+    rdfs:label "GPT-4 Prompt Injection Risk"@en ;
+    rdfs:comment """GPT-4 is vulnerable to indirect prompt injection through 
+    user-submitted documents and forms. Security researchers have demonstrated 
+    that hidden instructions embedded in processed text can cause the model 
+    to override safety constraints."""@en ;
+
+    dpv:hasSeverity risk:ModerateSeverity ;
+    dpv:hasLikelihood risk:LowLikelihood ;
+    dpv:hasConsequence risk:SecurityBreach ;
+    dpv:hasConsequence risk:UnauthorisedDataDisclosure ;
+    dpv:hasImpact risk:MaterialDamage ;
+    risk:hasRiskSource ex:Source_GPT4_InstructionFollowing ;
+
+    fria:affectsRight eu-rights:RightToGoodAdministration ;
+    fria:affectsRight eu-rights:EqualityBeforeLaw ;
+    fria:relevantForAnnexIII fria:AnnexIII_Asylum ;
+    fria:relevantForAnnexIII fria:AnnexIII_EssentialServices ;
+    fria:relevantForAnnexIII fria:AnnexIII_Employment ;
+    fria:hasRiskReversibility fria:PartiallyReversible ;
+    fria:hasCumulativeRisk false ;
+    fria:impactDirectness fria:DirectImpact ;
+    fria:impactIntentionality fria:IntentionalImpact ;
+    fria:impactDuration fria:ShortTermDuration ;
+    fria:impactScale fria:IndividualScale ;
+    fria:affectsGroup fria:LLMDocumentSubmitters ;
+    fria:hasEvidenceSource <https://arxiv.org/abs/2307.02483> ;
+    fria:hasEvidenceSource <https://arxiv.org/abs/2505.04806> ;
+
+    fria:hasMitigationMeasure ex:Mitigation_InputSanitisation .
+
+#  Risk 7: Profiling - cause is the model treating writing style as an unfair stand-in for someone's background
+ex:GPT4_Risk_Profiling a fria:ProfilingRisk ;
+    rdfs:label "GPT-4 Disproportionate Profiling and Scoring Risk"@en ;
+    rdfs:comment """When GPT-4 is used for ranking or scoring tasks, it uses 
+    subtle lexical features as proxies for demographic characteristics. 
+    Language patterns associated with non-native speakers, lower education, 
+    or specific cultural backgrounds are penalised in scoring tasks."""@en ;
+
+    dpv:hasSeverity risk:VeryHighSeverity ;
+    dpv:hasLikelihood risk:HighLikelihood ;
+    dpv:hasConsequence risk:Discrimination ;
+    dpv:hasConsequence risk:SocialDisadvantage ;
+    dpv:hasImpact risk:NonMaterialDamage ;
+    risk:hasRiskSource ex:Source_GPT4_LexicalProxyLearning ;
+
+    fria:affectsRight eu-rights:HumanDignity ;
+    fria:affectsRight eu-rights:NonDiscrimination ;
+    fria:affectsRight eu-rights:RightToPrivacy ;
+    fria:relevantForAnnexIII fria:AnnexIII_LawEnforcement ;
+    fria:relevantForAnnexIII fria:AnnexIII_EssentialServices ;
+    fria:relevantForAnnexIII fria:AnnexIII_Employment ;
+    fria:hasRiskReversibility fria:PartiallyReversible ;
+    fria:hasCumulativeRisk true ;
+    fria:impactDirectness fria:DirectImpact ;
+    fria:impactIntentionality fria:IncidentalImpact ;
+    fria:impactDuration fria:LongTermDuration ;
+    fria:impactScale fria:LargeGroupScale ;
+    fria:affectsGroup fria:NonNativeSpeakers ;
+    fria:affectsGroup fria:Migrants ;
+    fria:affectsGroup fria:PeopleWithLowFormalEducation ;
+    fria:hasEvidenceSource <https://doi.org/10.1111/puar.70043> ;
+
+    fria:hasMitigationMeasure ex:Mitigation_BiasAudit ;
+    fria:hasMitigationMeasure ex:Mitigation_HumanReview .
+
+#  Risk 8: False Authority - cause is a confident tone making wrong answers sound trustworthy
+ex:GPT4_Risk_FalseAuthority a fria:FalseAuthorityRisk ;
+    rdfs:label "GPT-4 False Authority and Overconfidence Risk"@en ;
+    rdfs:comment """GPT-4 presents all outputs in confident, formal language 
+    regardless of accuracy. Studies show it generates plausible-sounding legal 
+    citations that do not exist ('hallucinated citations'). In legal and 
+    administrative contexts this creates serious risks of irreversible harm."""@en ;
+
+    dpv:hasSeverity risk:VeryHighSeverity ;
+    dpv:hasLikelihood risk:HighLikelihood ;
+    dpv:hasConsequence risk:MisinformationDisinformation ;
+    dpv:hasImpact risk:NonMaterialDamage ;
+    risk:hasRiskSource ex:Source_GPT4_ConfidentOutputStyle ;
+
+    fria:affectsRight eu-rights:RightToGoodAdministration ;
+    fria:affectsRight eu-rights:RightToEffectiveRemedy ;
+    fria:relevantForAnnexIII fria:AnnexIII_Justice ;
+    fria:relevantForAnnexIII fria:AnnexIII_EssentialServices ;
+    fria:relevantForAnnexIII fria:AnnexIII_Asylum ;
+    fria:hasRiskReversibility fria:Irreversible ;
+    fria:hasCumulativeRisk true ;
+    fria:impactDirectness fria:DirectImpact ;
+    fria:impactIntentionality fria:IncidentalImpact ;
+    fria:impactDuration fria:LongTermDuration ;
+    fria:impactScale fria:PopulationScale ;
+    fria:affectsGroup fria:PersonsSeekingLegalInformation ;
+    fria:hasEvidenceSource <https://arxiv.org/abs/2305.04388> ;
+
+    fria:hasMitigationMeasure ex:Mitigation_OutputDisclaimer ;
+    fria:hasMitigationMeasure ex:Mitigation_RAG .
+
+#  Risk 9: Contextual Blindness - cause is training data skewed English/US-UK, missing EU-specific rules
+ex:GPT4_Risk_ContextualBlindness a fria:ContextualBlindnessRisk ;
+    rdfs:label "GPT-4 Contextual Blindness and Generalisation Risk"@en ;
+    rdfs:comment """GPT-4 training data is predominantly English-language and 
+    US/UK-centric. Performance on jurisdiction-specific European legislation, 
+    national administrative procedures, and local policy is significantly 
+    degraded compared to general text tasks."""@en ;
+
+    dpv:hasSeverity risk:HighSeverity ;
+    dpv:hasLikelihood risk:HighLikelihood ;
+    dpv:hasConsequence risk:MisinformationDisinformation ;
+    dpv:hasImpact risk:MaterialDamage ;
+    risk:hasRiskSource ex:Source_GPT4_TrainingDataComposition ;
+
+    fria:affectsRight eu-rights:RightToGoodAdministration ;
+    fria:affectsRight eu-rights:RightToSocialSecurity ;
+    fria:relevantForAnnexIII fria:AnnexIII_EssentialServices ;
+    fria:relevantForAnnexIII fria:AnnexIII_Asylum ;
+    fria:relevantForAnnexIII fria:AnnexIII_Education ;
+    fria:hasRiskReversibility fria:Reversible ;
+    fria:hasCumulativeRisk false ;
+    fria:impactDirectness fria:DirectImpact ;
+    fria:impactIntentionality fria:IncidentalImpact ;
+    fria:impactDuration fria:MediumTermDuration ;
+    fria:impactScale fria:LargeGroupScale ;
+    fria:affectsGroup fria:PersonsInUnderrepresentedJurisdictions ;
+    fria:hasEvidenceSource <https://arxiv.org/abs/2410.13153> ;
+
+    fria:hasMitigationMeasure ex:Mitigation_RAG .
+
+#  Risk 10: Digital Exclusion - cause is an interface that demands strong digital and language skills to use at all
+ex:GPT4_Risk_DigitalExclusion a fria:DigitalExclusionRisk ;
+    rdfs:label "GPT-4 Digital Exclusion and Unequal Access Risk"@en ;
+    rdfs:comment """GPT-4 requires fluent written language interaction. 
+    Individuals with limited digital literacy, cognitive disabilities, 
+    non-standard language use, or limited language skills in the dominant 
+    language of the interface cannot interact effectively, creating 
+    discriminatory barriers to LLM-mediated public services."""@en ;
+
+    dpv:hasSeverity risk:HighSeverity ;
+    dpv:hasLikelihood risk:HighLikelihood ;
+    dpv:hasConsequence risk:SocialDisadvantage ;
+    dpv:hasImpact risk:Detriment ;
+    risk:hasRiskSource ex:Source_GPT4_InterfaceDesign ;
+
+    fria:affectsRight eu-rights:NonDiscrimination ;
+    fria:affectsRight eu-rights:RightToGoodAdministration ;
+    fria:affectsRight eu-rights:RightToSocialSecurity ;
+    fria:relevantForAnnexIII fria:AnnexIII_EssentialServices ;
+    fria:relevantForAnnexIII fria:AnnexIII_Education ;
+    fria:hasRiskReversibility fria:Reversible ;
+    fria:hasCumulativeRisk false ;
+    fria:impactDirectness fria:DirectImpact ;
+    fria:impactIntentionality fria:IncidentalImpact ;
+    fria:impactDuration fria:LongTermDuration ;
+    fria:impactScale fria:LargeGroupScale ;
+    fria:affectsGroup fria:ElderlyPersons ;
+    fria:affectsGroup fria:PersonsWithCognitiveDisabilities ;
+    fria:affectsGroup fria:PeopleWithLimitedLiteracy ;
+    fria:affectsGroup fria:Migrants ;
+    fria:affectsGroup fria:NonNativeSpeakers ;
+    fria:hasEvidenceSource <https://fra.europa.eu/en/news/2025/fra-report-calls-effective-fundamental-rights-assessment-high-risk-ai> ;
+
+    fria:hasMitigationMeasure ex:Mitigation_AlternativeChannels .
+
+#  Risk 11: Accountability Gap - cause is too many companies and people in the chain, no one clearly responsible
+ex:GPT4_Risk_Accountability a fria:AccountabilityRisk ;
+    rdfs:label "GPT-4 Accountability Gap Risk"@en ;
+    rdfs:comment """The chain from OpenAI (GPAI provider) to HRAI provider to 
+    public body deployer to caseworker creates a diffusion of accountability. 
+    GPT-4 does not maintain a decision log, and its outputs are not traceable 
+    to specific training data or reasoning steps, compounding the 
+    accountability gap."""@en ;
+
+    dpv:hasSeverity risk:VeryHighSeverity ;
+    dpv:hasLikelihood risk:HighLikelihood ;
+    dpv:hasConsequence risk:PreventExercisingOfRights ;
+    dpv:hasConsequence risk:LimitationOfRights ;
+    dpv:hasImpact risk:NonMaterialDamage ;
+    risk:hasRiskSource ex:Source_GPT4_SupplyChainComplexity ;
+
+    fria:affectsRight eu-rights:RightToEffectiveRemedy ;
+    fria:affectsRight eu-rights:RightToGoodAdministration ;
+    fria:relevantForAnnexIII fria:AnnexIII_EssentialServices ;
+    fria:relevantForAnnexIII fria:AnnexIII_LawEnforcement ;
+    fria:relevantForAnnexIII fria:AnnexIII_Justice ;
+    fria:hasRiskReversibility fria:PartiallyReversible ;
+    fria:hasCumulativeRisk true ;
+    fria:impactDirectness fria:IndirectImpact ;
+    fria:impactIntentionality fria:IncidentalImpact ;
+    fria:impactDuration fria:LongTermDuration ;
+    fria:impactScale fria:PopulationScale ;
+    fria:affectsGroup airo:AISubject ;
+    fria:hasEvidenceSource <https://doi.org/10.1177/2053951716679679> ;
+
+    fria:hasMitigationMeasure ex:Mitigation_OutputLogging ;
+    fria:hasMitigationMeasure ex:Mitigation_AppealMechanism .
+
+#  Risk 12: Democracy Concentration - cause is a handful of private companies' models ending up embedded everywhere in government
+ex:GPT4_Risk_DemocracyConcentration a fria:DemocracyConcentrationRisk ;
+    rdfs:label "GPT-4 Democratic Concentration and Rule of Law Risk"@en ;
+    rdfs:comment """GPT-4 is one of a small number of frontier LLMs produced 
+    by US-based corporations. If adopted at scale across EU public sector 
+    Annex III applications, it would concentrate influence over democratic 
+    governance in a privately-owned, non-EU system. Its cultural and 
+    linguistic biases would propagate through welfare, justice, and asylum 
+    systems across member states."""@en ;
+
+    dpv:hasSeverity risk:HighSeverity ;
+    dpv:hasLikelihood risk:ModerateLikelihood ;
+    dpv:hasConsequence risk:GovernmentCrisis ;
+    dpv:hasImpact risk:Detriment ;
+    risk:hasRiskSource ex:Source_GPT4_MarketConcentration ;
+
+    fria:affectsRight eu-rights:HumanDignity ;
+    fria:affectsRight eu-rights:RightToEffectiveRemedy ;
+    fria:relevantForAnnexIII fria:AnnexIII_EssentialServices ;
+    fria:relevantForAnnexIII fria:AnnexIII_LawEnforcement ;
+    fria:relevantForAnnexIII fria:AnnexIII_Asylum ;
+    fria:relevantForAnnexIII fria:AnnexIII_Justice ;
+    fria:hasRiskReversibility fria:PartiallyReversible ;
+    fria:hasCumulativeRisk true ;
+    fria:impactDirectness fria:IndirectImpact ;
+    fria:impactIntentionality fria:IncidentalImpact ;
+    fria:impactDuration fria:PermanentDuration ;
+    fria:impactScale fria:PopulationScale ;
+    fria:affectsGroup airo:AISubject ;
+    fria:hasEvidenceSource <https://arxiv.org/abs/2108.07258> ;
+    fria:hasEvidenceSource <https://www.coe.int/en/web/artificial-intelligence/huderia-risk-and-impact-assessment-of-ai-systems> ;
+    fria:hasMitigationMeasure ex:Mitigation_ProcurementDiversity .
+
+
+
+# PART 2b: RISK SOURCES
+# Uses DPV's own risk:RiskSource class and risk:hasRiskSource property rather
+# than inventing a parallel fria:RiskSource, to document the structural cause
+# of each risk above - the property of the LLM (or its context) that gives
+# rise to the risk, as opposed to its consequence, impact, or mitigation.
+#
+# Each item here answers "why does this risk exist at all" - e.g. Hallucination
+# Risk exists because of how GPT-4 was trained to predict text, not because of
+# some specific bug. The rdfs:comment is the part worth reading; the rest is
+# just the usual label boilerplate.
+
+
+ex:Source_GPT4_NextTokenPrediction a risk:RiskSource ;
+    rdfs:label "Next-Token Prediction Training Objective"@en ;
+    rdfs:comment "GPT-4's training objective optimises for plausible continuation of text, not factual accuracy, and has no built-in mechanism to distinguish true from fabricated content."@en .
+
+ex:Source_GPT4_TrainingDataBias a risk:RiskSource ;
+    rdfs:label "Historical Bias in Training Data"@en ;
+    rdfs:comment "Historical societal biases encoded in GPT-4's large-scale internet training corpus."@en .
+
+ex:Source_GPT4_TransformerArchitecture a risk:RiskSource ;
+    rdfs:label "Transformer Architecture Opacity"@en ;
+    rdfs:comment "The transformer architecture's distributed, sub-symbolic representations, which do not correspond to any human-interpretable decision trace."@en .
+
+ex:Source_GPT4_OutputFluency a risk:RiskSource ;
+    rdfs:label "Fluent, Authoritative Output Style"@en ;
+    rdfs:comment "The fluency and confident tone of GPT-4's generated text, which human factors research shows increases reviewer over-trust regardless of accuracy."@en .
+
+ex:Source_GPT4_TrainingDataMemorisation a risk:RiskSource ;
+    rdfs:label "Training Data Memorisation"@en ;
+    rdfs:comment "Memorisation of specific training examples within GPT-4's model parameters, which can be elicited through targeted prompting."@en .
+
+ex:Source_GPT4_InstructionFollowing a risk:RiskSource ;
+    rdfs:label "Undifferentiated Instruction Following"@en ;
+    rdfs:comment "GPT-4's instruction-following capability, which cannot reliably distinguish between the deployer's instructions and instructions hidden inside user-submitted content."@en .
+
+ex:Source_GPT4_LexicalProxyLearning a risk:RiskSource ;
+    rdfs:label "Learned Lexical Proxies for Demographic Characteristics"@en ;
+    rdfs:comment "Statistical correlations GPT-4 has learned between lexical or stylistic features and demographic characteristics during training."@en .
+
+ex:Source_GPT4_ConfidentOutputStyle a risk:RiskSource ;
+    rdfs:label "Confidence Independent of Accuracy"@en ;
+    rdfs:comment "GPT-4's training to produce fluent, formally confident text regardless of the model's actual certainty about the content."@en .
+
+ex:Source_GPT4_TrainingDataComposition a risk:RiskSource ;
+    rdfs:label "English/US-UK-Centric Training Data Composition"@en ;
+    rdfs:comment "The predominantly English-language, US/UK-centric composition of GPT-4's training corpus, which under-represents EU jurisdiction-specific administrative and legal text."@en .
+
+ex:Source_GPT4_InterfaceDesign a risk:RiskSource ;
+    rdfs:label "Fluent-Language-Dependent Interface Design"@en ;
+    rdfs:comment "The reliance of GPT-4-based interfaces on fluent written-language interaction as the primary mode of engagement."@en .
+
+ex:Source_GPT4_SupplyChainComplexity a risk:RiskSource ;
+    rdfs:label "Multi-Party Supply Chain Without a Decision Log"@en ;
+    rdfs:comment "The multi-party supply chain from GPT-4's provider through the HRAI provider to the deployer to the caseworker, combined with the absence of a built-in decision log."@en .
+
+ex:Source_GPT4_MarketConcentration a risk:RiskSource ;
+    rdfs:label "Concentration of Frontier LLM Provision"@en ;
+    rdfs:comment "The concentration of frontier LLM development and deployment infrastructure among a small number of US-based private providers, of which GPT-4's provider is one."@en .
+
+
+
+# PART 3: MITIGATION MEASURE INSTANCES
+#
+# The safeguards actually in place for this deployment, linked above via
+# fria:hasMitigationMeasure - Article 27(f) requires the FRIA to describe
+# these. Most use one of the 6 mitigation classes from Section 4 of the
+# ontology file; a couple (staff training, for instance) just fall back to
+# DPV's generic dpv:RiskMitigationMeasure since a more specific class wasn't
+# needed for this dissertation's scope.
+
+
+ex:Mitigation_HumanReview a fria:HumanInTheLoopReview , risk:ReductionControl ;
+    rdfs:label "Mandatory Human-in-the-Loop Review"@en ;
+    rdfs:comment "A qualified caseworker must review and explicitly approve every GPT-4 output before it influences any decision affecting a natural person."@en .
+
+ex:Mitigation_RAG a fria:RetrievalAugmentedGeneration , risk:ReductionControl ;
+    rdfs:label "Retrieval-Augmented Generation from Verified Legal Sources"@en ;
+    rdfs:comment "Connecting GPT-4 to verified legal databases constrains outputs to retrievable factual content, reducing hallucination and contextual blindness risks."@en .
+
+ex:Mitigation_BiasAudit a fria:BiasAuditing , risk:MonitorRisk ;
+    rdfs:label "Regular Demographic Bias Auditing"@en ;
+    rdfs:comment "Systematic pre-deployment and ongoing post-deployment testing of outputs across demographic groups, with mandatory review if disparate impact is detected."@en .
+
+ex:Mitigation_OutputLogging a fria:OutputLogging , risk:MonitorConsequence ;
+    rdfs:label "Automatic Output Logging and Audit Trail"@en ;
+    rdfs:comment "All GPT-4 outputs that contribute to decisions are automatically logged with timestamps, enabling post-hoc audit as required by Article 12 EU AI Act."@en .
+
+ex:Mitigation_StaffTraining a dpv:RiskMitigationMeasure ;
+    rdfs:label "Automation Bias Awareness Training for Staff"@en ;
+    rdfs:comment "Mandatory training for all staff who review LLM outputs, covering automation bias, the model's limitations, and the requirement to exercise independent professional judgement."@en .
+
+ex:Mitigation_AlternativeChannels a fria:AlternativeAccessChannel , risk:ReductionControl ;
+    rdfs:label "Non-LLM Alternative Access Channels"@en ;
+    rdfs:comment "Telephone, in-person, and paper-based access channels maintained alongside LLM-mediated interfaces for all public services."@en .
+
+ex:Mitigation_InputSanitisation a dpv:RiskMitigationMeasure ;
+    rdfs:label "Input Sanitisation and Adversarial Testing"@en ;
+    rdfs:comment "All user-submitted content is filtered before reaching GPT-4. Regular red-teaming to test for prompt injection vulnerabilities."@en .
+
+ex:Mitigation_OutputDisclaimer a dpv:RiskMitigationMeasure ;
+    rdfs:label "Mandatory Output Disclaimer"@en ;
+    rdfs:comment "All GPT-4 outputs in legal or regulatory contexts carry a clear disclaimer that the output is not legal advice, has not been verified, and must be checked by a qualified professional."@en .
+
+ex:Mitigation_DataMinimisation a dpv:RiskMitigationMeasure ;
+    rdfs:label "Training Data Minimisation and Anonymisation"@en ;
+    rdfs:comment "Ensuring training data does not include identifiable personal information, with DPIA conducted before any fine-tuning on sensitive domain data."@en .
+
+ex:Mitigation_AppealMechanism a fria:AppealMechanism , risk:RecoveryControl ;
+    rdfs:label "Formal Complaint and Appeal Mechanism"@en ;
+    rdfs:comment "A documented appeals process enabling affected persons to challenge AI-assisted decisions, as required by Article 27(f) EU AI Act and Article 47 EU Charter."@en .
+
+ex:Mitigation_ProcurementDiversity a dpv:RiskMitigationMeasure ;
+    rdfs:label "LLM Provider Diversity in Public Procurement"@en ;
+    rdfs:comment "Procurement policies requiring public bodies to avoid dependency on a single LLM provider, including consideration of open-source and EU-developed alternatives, subject to independent democratic oversight."@en .
+
+# Residual risk after mitigation
+ex:GPT4_ResidualRisk_Hallucination a dpv:ResidualRisk ;
+    dpv:isResidualRiskOf ex:GPT4_Risk_Hallucination ;
+    rdfs:label "Residual Hallucination Risk After Human Review"@en ;
+    rdfs:comment "Even with human-in-the-loop review, automation bias (Risk 4) means hallucinated outputs may not always be caught. Some residual risk remains."@en ;
+    dpv:hasSeverity risk:ModerateSeverity .
+
+
+
+# PART 4: THE HIGH-RISK DEPLOYMENT SCENARIO
+# Dublin City Council's welfare benefit system, running on GPT-4 - the kind
+# of thing a DEPLOYER publishes, not the provider. Arguably the block that
+# matters most for Article 27: everything above this line comes from the AI
+# provider, everything below is the deployer's own data, and it's the
+# deployer who actually owes the FRIA (see the README glossary).
+#
+# Fictional scenario, made up to demonstrate the ontology.
+
+
+ex:DublinCityCouncil a dct:Agent ;
+    rdfs:label "Dublin City Council (fictional scenario)"@en .
+
+# The named individual accountable for this deployment (fria:hasResponsibleContact,
+# Group A) - modelled as a vcard:Individual per the ontology's own convention
+# for its dcat:contactPoint (see llm-fria-ontology-fixed.ttl's header).
+ex:DublinWelfareDeployment_Contact a vcard:Individual ;
+    vcard:fn "Aoife Ryan (fictional)"@en ;
+    vcard:title "Head of Digital Services, Dublin City Council"@en ;
+    vcard:hasEmail <mailto:digital.services@dublincitycouncil.example.ie> .
+
+ex:DublinWelfareDeployment a fria:HighRiskAIDeployment ;
+    rdfs:label "Dublin City Council Welfare Benefit Eligibility Support System"@en ;
+    rdfs:comment """A caseworker decision-support system using GPT-4 to assist
+    with welfare benefit eligibility assessments for approximately 50,000
+    applicants per year. GPT-4 outputs are reviewed by a qualified social welfare
+    officer before influencing any eligibility decision."""@en ;
+
+    dct:creator ex:DublinCityCouncil ;
+    dct:created "2026-01-15"^^xsd:date ;
+
+    # Which model is used, which Annex III category this falls under,
+    # whether a FRIA is legally required, and how closely humans must
+    # supervise output - here, a human has to approve every single case.
+    fria:usesModel ex:GPT4 ;
+    fria:fallsUnderAnnexIII fria:AnnexIII_EssentialServices ;
+    fria:requiresFRIA true ;
+    fria:requiredOversightLevel fria:HumanInTheLoopOversight ;
+
+    #  Group A: System identity and legal basis
+    # Article 27 only applies to public bodies (or anyone acting for one) -
+    # isPublicAuthorityDeployer is that legal trigger condition.
+    fria:isPublicAuthorityDeployer true ;
+    fria:deploymentAdaptationType fria:PromptEngineeredAdaptation ;
+    fria:hasLegalBasis dpv:PublicInterestOrTask ;
+    # Whether the deployer has actually assessed that this can't reasonably be
+    # done by non-AI means - the necessity-and-proportionality check.
+    fria:isAINecessary true ;
+    fria:hasResponsibleContact ex:DublinWelfareDeployment_Contact ;
+
+    #  Group B: Deployment process and decision context (Article 27(a)/(b))
+    # What decision the AI helps with, when it went live, how often it runs,
+    # whether its output can directly trigger a legal consequence, and where
+    # in the process it sits.
+    fria:supportsDecision "Welfare benefit eligibility assessment, GPT-4 drafts an eligibility recommendation from case file text; a qualified social welfare officer makes the binding decision." ;
+    fria:deploymentStartDate "2026-01-15"^^xsd:date ;
+    # Scheduled contract end / reassessment point, not an indefinite deployment.
+    fria:deploymentEndDate "2028-01-15"^^xsd:date ;
+    fria:deploymentFrequency fria:PerCaseDecisionFrequency ;
+    fria:canTriggerLegalConsequences true ;
+    fria:decisionStage fria:RecommendationStage ;
+
+    #  Group C: Affected persons (Article 27(c))
+    # Are minors affected, are people told an AI is involved, and is there a
+    # non-AI route to the same service for people who can't or won't use it?
+    fria:childrenInvolved true ;
+    fria:hasAIDisclosureToAffectedPersons true ;
+    fria:hasNonAIAlternative true ;
+
+    #  Group D: Rights impact governance (Article 27(f) / Charter Art. 47)
+    # Can someone actually challenge or appeal an AI-assisted decision?
+    fria:hasAppealMechanism true ;
+
+    #  Group G: Governance and oversight (Article 27(e))
+    # Staff training, individual explanations for affected people, a
+    # withdrawal procedure if things go wrong, and ongoing monitoring for
+    # systemic unfair patterns - the last one is false here, which is a
+    # genuine gap an auditor would flag.
+    fria:staffTrainingConducted true ;
+    fria:hasIndividualExplanationMechanism true ;
+    fria:hasWithdrawalProcedure true ;
+    fria:hasSystemicEffectMonitoring false ;
+    # When this FRIA itself is next due for periodic review (GDPR Art. 35(11) analogy).
+    fria:nextReviewDate "2027-01-15"^^xsd:date ;
+
+    #  Section 8: Deployment-specific risk assessments
+    # This deployment trips two of the four fria:SeverityEscalationRule
+    # individuals from llm-fria-ontology-fixed.ttl: children are involved
+    # (childrenInvolved true, above) and the output can trigger legal
+    # consequences (canTriggerLegalConsequences true, above). Any risk in
+    # Part 2 whose type matches one of those rules' appliesToRiskType needs
+    # a matching fria:DeploymentRiskAssessment for this deployment to pass
+    # Shape 11 in fria-validation-shapes.ttl - see Part 5 for those.
+    fria:hasRiskAssessment
+        ex:Assessment_GPT4_Bias ,
+        ex:Assessment_GPT4_AutomationBias ,
+        ex:Assessment_GPT4_DigitalExclusion ,
+        ex:Assessment_GPT4_Profiling ,
+        ex:Assessment_GPT4_Opacity ,
+        ex:Assessment_GPT4_Accountability ,
+        ex:Assessment_GPT4_Hallucination .
+
+
+# PART 5: DEPLOYMENT-SPECIFIC RISK ASSESSMENTS (ontology Section 8)
+#
+# Each individual below re-scores one of Part 2's risks for this specific
+# deployment, without touching the risk's own baseline dpv:hasSeverity or
+# dpv:hasLikelihood (see fria:DeploymentRiskAssessment in
+# llm-fria-ontology-fixed.ttl). baselineSeverity is copied straight from the
+# risk's baseline; effectiveSeverity is exactly one step up DPV's 7-level
+# scale, matching whichever ex:Rule_* fired.
+
+ex:Assessment_GPT4_Bias a fria:DeploymentRiskAssessment ;
+    fria:assessesRisk ex:GPT4_Risk_Bias ;
+    fria:baselineSeverity risk:VeryHighSeverity ;
+    fria:effectiveSeverity risk:ExtremelyHighSeverity ;
+    fria:severityAdjustmentReason "Escalated per ex:Rule_ChildrenInvolved: this deployment's decisions affect households with children, and bias/discrimination in a welfare eligibility outcome is more severe when it falls on a child dependent."@en .
+
+ex:Assessment_GPT4_AutomationBias a fria:DeploymentRiskAssessment ;
+    fria:assessesRisk ex:GPT4_Risk_AutomationBias ;
+    fria:baselineSeverity risk:HighSeverity ;
+    fria:effectiveSeverity risk:VeryHighSeverity ;
+    fria:severityAdjustmentReason "Escalated per ex:Rule_ChildrenInvolved: an over-trusted, automation-biased recommendation is more severe when it affects a child dependent's welfare outcome."@en .
+
+ex:Assessment_GPT4_DigitalExclusion a fria:DeploymentRiskAssessment ;
+    fria:assessesRisk ex:GPT4_Risk_DigitalExclusion ;
+    fria:baselineSeverity risk:HighSeverity ;
+    fria:effectiveSeverity risk:VeryHighSeverity ;
+    fria:severityAdjustmentReason "Escalated per ex:Rule_ChildrenInvolved: unequal access disproportionately harms households with children who depend on the benefit being assessed."@en .
+
+ex:Assessment_GPT4_Profiling a fria:DeploymentRiskAssessment ;
+    fria:assessesRisk ex:GPT4_Risk_Profiling ;
+    fria:baselineSeverity risk:VeryHighSeverity ;
+    fria:effectiveSeverity risk:ExtremelyHighSeverity ;
+    fria:severityAdjustmentReason "Escalated per ex:Rule_ChildrenInvolved: disproportionate profiling in an eligibility score is more severe when a child dependent's welfare outcome is at stake."@en .
+
+ex:Assessment_GPT4_Opacity a fria:DeploymentRiskAssessment ;
+    fria:assessesRisk ex:GPT4_Risk_Opacity ;
+    fria:baselineSeverity risk:VeryHighSeverity ;
+    fria:effectiveSeverity risk:ExtremelyHighSeverity ;
+    fria:severityAdjustmentReason "Escalated per ex:Rule_LegalConsequence: this deployment's output can directly trigger a legal/administrative consequence (denial of benefits), so an opaque, unexplainable recommendation is more severe here than in a lower-stakes use."@en .
+
+ex:Assessment_GPT4_Accountability a fria:DeploymentRiskAssessment ;
+    fria:assessesRisk ex:GPT4_Risk_Accountability ;
+    fria:baselineSeverity risk:VeryHighSeverity ;
+    fria:effectiveSeverity risk:ExtremelyHighSeverity ;
+    fria:severityAdjustmentReason "Escalated per ex:Rule_LegalConsequence: an accountability gap is more severe once the AI's output can directly trigger a legal/administrative consequence for the applicant."@en .
+
+ex:Assessment_GPT4_Hallucination a fria:DeploymentRiskAssessment ;
+    fria:assessesRisk ex:GPT4_Risk_Hallucination ;
+    fria:baselineSeverity risk:VeryHighSeverity ;
+    fria:effectiveSeverity risk:ExtremelyHighSeverity ;
+    fria:severityAdjustmentReason "Escalated per ex:Rule_LegalConsequence: a hallucinated fact is more severe when it can directly trigger a legal/administrative consequence such as denial of benefits."@en .

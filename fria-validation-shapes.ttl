@@ -1,0 +1,548 @@
+# SHACL shapes for Article 27 FRIA compliance checking
+#
+# This is basically a spell-checker for missing legal information instead
+# of spelling. Each shape says "every X must have at least one Y" - point
+# validate_fria.py at a real model card (gpt4-welfare-modelcard.ttl etc.)
+# and it reports exactly what's missing and which legal requirement that
+# breaks. The file itself doesn't describe any real model, it just checks
+# other data against rules.
+#
+# One thing worth flagging since it comes up constantly below: sh:class on
+# a property means the value has to be a real member of that enumeration,
+# not an arbitrary string. That's what stops a typo like "irreversibel"
+# from silently passing as if it were a valid answer - see PROJECT_LOG.md's
+# "SHACL sh:class hardening" entry for why that got added everywhere.
+#
+# Run against a model card file with pyshacl, this produces a structured
+# report of which FRIA requirements are met and which aren't. Each shape
+# below maps to one or more questions from the 87-question list in the
+# dissertation notes, and the sh:message text says which legal requirement
+# is failing and why.
+
+@prefix sh:        <http://www.w3.org/ns/shacl#> .
+@prefix rdf:       <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:      <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:       <http://www.w3.org/2001/XMLSchema#> .
+@prefix dpv:       <https://w3id.org/dpv#> .
+@prefix risk:      <https://w3id.org/dpv/risk#> .
+@prefix eu-rights: <https://w3id.org/dpv/legal/eu/rights#> .
+@prefix airo:      <https://w3id.org/airo#> .
+@prefix fria:      <https://w3id.org/llm-fria#> .
+@prefix dct:       <http://purl.org/dc/terms/> .
+
+
+# SHAPE 1: every LLM model card needs at least one documented fundamental
+# rights risk, or the Article 27(d) FRIA has nothing to work from.
+
+fria:LLMHasFundamentalRightsRiskShape a sh:NodeShape ;
+    sh:targetClass fria:LargeLanguageModel ;
+    rdfs:label "LLM Fundamental Rights Risk Documentation Shape"@en ;
+    sh:property [
+        sh:path fria:hasFundamentalRightsRisk ;
+        sh:minCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message """ARTICLE 27(d) VIOLATION: This LLM model card documents no 
+        fundamental rights risks. Article 27(d) of the EU AI Act requires the 
+        FRIA to identify specific risks of harm, taking into account information 
+        given by the provider (Article 13). Without documented risks in the model 
+        card, this requirement cannot be satisfied."""@en
+    ] ;
+    sh:property [
+        sh:path fria:hasHallucinationRate ;
+        sh:class fria:HallucinationRateLevel ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message """MISSING OR INVALID: Hallucination rate documentation. FRIA Question 50
+        asks whether the LLM can generate fabricated facts affecting individuals.
+        A documented hallucination assessment is required to answer this question, and
+        its value must be a member of the fria:HallucinationRateLevel concept scheme
+        (e.g. fria:HighHallucinationRate) - not an arbitrary string."""@en
+    ] ;
+    sh:property [
+        sh:path fria:hasExplainabilityLevel ;
+        sh:class fria:ExplainabilityLevelScheme ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message """MISSING OR INVALID: Explainability level documentation. FRIA Question 55
+        asks whether the LLM can produce explanations that mask uncertainty.
+        This assessment is required to evaluate compliance with Article 41 CFR
+        (right to reasoned decisions), and its value must be a member of the
+        fria:ExplainabilityLevelScheme concept scheme (e.g. fria:NoExplainability) -
+        not an arbitrary string."""@en
+    ] ;
+    sh:property [
+        sh:path fria:hasOverconfidenceTendency ;
+        sh:class fria:OverconfidenceTendencyLevel ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message """MISSING OR INVALID: Overconfidence tendency documentation. Required to
+        assess False Authority Risk and its impact on the right to good administration.
+        Its value must be a member of the fria:OverconfidenceTendencyLevel concept
+        scheme (e.g. fria:HighOverconfidence) - not an arbitrary string."""@en
+    ] .
+
+
+# SHAPE 2: each risk has to link to at least one EU Charter right - otherwise
+# the FRIA's rights-impact section isn't really queryable.
+
+fria:RiskAffectsRightShape a sh:NodeShape ;
+    sh:targetClass fria:FundamentalRightsRisk ;
+    rdfs:label "Risk Must Affect a Charter Right"@en ;
+    sh:property [
+        sh:path fria:affectsRight ;
+        sh:minCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message """ARTICLE 27(d) VIOLATION: This fundamental rights risk does not 
+        specify which EU Charter right it threatens. FRIA Questions 40-49 require 
+        assessment of specific rights (non-discrimination Art.21, good administration 
+        Art.41, etc.). Every risk must be linked to at least one Charter article."""@en
+    ] ;
+    sh:property [
+        sh:path dpv:hasSeverity ;
+        sh:minCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message """ARTICLE 27(d) VIOLATION: This risk has no documented severity 
+        level. FRIA Question 63 explicitly requires assessment of severity. 
+        Use risk:LowSeverity, risk:ModerateSeverity, risk:HighSeverity, 
+        risk:VeryHighSeverity, or risk:ExtremelyHighSeverity."""@en
+    ] ;
+    sh:property [
+        sh:path dpv:hasLikelihood ;
+        sh:minCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message """ARTICLE 27(d) VIOLATION: This risk has no documented likelihood 
+        level. FRIA Question 61 requires assessment of probability of each 
+        identified rights impact."""@en
+    ] ;
+    sh:property [
+        sh:path fria:relevantForAnnexIII ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message """MISSING: This risk is not linked to any Annex III sector. 
+        Without sector relevance, deployers in specific contexts cannot 
+        automatically filter which risks apply to their deployment."""@en
+    ] ;
+    sh:property [
+        sh:path fria:hasRiskReversibility ;
+        sh:class fria:RiskReversibilityLevel ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message """MISSING OR INVALID: Risk reversibility not documented, or not a member
+        of the fria:RiskReversibilityLevel concept scheme. FRIA Question 39 requires
+        assessment of whether harms are reversible, using fria:Reversible,
+        fria:PartiallyReversible, or fria:Irreversible - not an arbitrary string.
+        Irreversible harms require heightened safeguards under the proportionality
+        analysis."""@en
+    ] ;
+    sh:property [
+        sh:path fria:affectsGroup ;
+        sh:minCount 1 ;
+        sh:or ( [ sh:class fria:AffectedGroupScheme ] [ sh:class airo:AISubject ] ) ;
+        sh:severity sh:Violation ;
+        sh:message """ARTICLE 27(c) VIOLATION: This risk does not identify affected
+        groups, or identifies one using an arbitrary string instead of a member of the
+        fria:AffectedGroupScheme concept scheme (e.g. fria:Migrants) or, for the
+        general population affected by a deployment, airo:AISubject directly. Article
+        27(c) requires identification of categories of natural persons and groups
+        likely to be affected, with special attention to vulnerable groups."""@en
+    ] .
+
+
+# SHAPE 3: every risk needs a mitigation measure.
+
+fria:RiskHasMitigationShape a sh:NodeShape ;
+    sh:targetClass fria:FundamentalRightsRisk ;
+    rdfs:label "Risk Must Have Mitigation"@en ;
+    sh:property [
+        sh:path fria:hasMitigationMeasure ;
+        sh:minCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message """ARTICLE 27(f) VIOLATION: This fundamental rights risk has 
+        no documented mitigation measure. Article 27(f) requires description of 
+        measures to be taken in case risks materialise, including governance and 
+        complaint mechanisms."""@en
+    ] .
+
+
+# SHAPE 4: high-risk deployments need the core FRIA metadata filled in.
+
+fria:HighRiskDeploymentShape a sh:NodeShape ;
+    sh:targetClass fria:HighRiskAIDeployment ;
+    rdfs:label "High-Risk Deployment FRIA Completeness Shape"@en ;
+    sh:property [
+        sh:path fria:usesModel ;
+        sh:minCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message """ARTICLE 27(a) VIOLATION: This high-risk AI deployment does 
+        not specify which AI model it uses. Article 27(a) requires a description 
+        of the deployer's processes in which the AI system will be used, which 
+        requires identifying the system."""@en
+    ] ;
+    sh:property [
+        sh:path fria:fallsUnderAnnexIII ;
+        sh:minCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message """ARTICLE 27 VIOLATION: This deployment does not specify its 
+        Annex III category. Without this, the legal basis for the FRIA requirement 
+        itself cannot be established. Classify under the applicable Annex III 
+        category using an fria:AnnexIIICategory instance."""@en
+    ] ;
+    sh:property [
+        sh:path fria:requiresFRIA ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message """MISSING: FRIA requirement flag not set. While derivable from 
+        Annex III classification, an explicit machine-readable fria:requiresFRIA 
+        property improves automated compliance processing."""@en
+    ] ;
+    sh:property [
+        sh:path fria:requiredOversightLevel ;
+        sh:class fria:HumanOversightLevel ;
+        sh:minCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message """ARTICLE 27(e) VIOLATION: Human oversight level not documented, or not a
+        member of the fria:HumanOversightLevel concept scheme. Article 27(e) requires
+        description of human oversight measures. Article 14 of the EU AI Act requires
+        high-risk AI to enable effective human oversight. Accepted values:
+        fria:HumanInTheLoopOversight, fria:HumanOnTheLoopOversight,
+        fria:FullyAutomatedOversight - not an arbitrary string."""@en
+    ] ;
+    sh:property [
+        sh:path dct:creator ;
+        sh:minCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message """ARTICLE 27 VIOLATION: Deploying organisation not identified.
+        The FRIA is a deployer obligation, the deploying public body must be
+        clearly identified for the assessment to be attributed to a responsible
+        party."""@en
+    ] ;
+    sh:property [
+        sh:path fria:hasAppealMechanism ;
+        sh:hasValue true ;
+        sh:severity sh:Violation ;
+        sh:message """ARTICLE 27(1)(f) VIOLATION: This deployment has no formal
+        internal governance and complaint mechanism for AI-assisted decisions, or
+        has recorded that none exists. Article 27(1)(f) requires the FRIA to
+        describe the arrangements for internal governance and complaint mechanisms
+        - this is a mandatory safeguard the deployer must put in place, not an
+        optional item that can be declined."""@en
+    ] ;
+    sh:property [
+        sh:path fria:isAINecessary ;
+        sh:hasValue true ;
+        sh:severity sh:Warning ;
+        sh:message """RECOMMENDED (by analogy with Article 35(7)(b) GDPR and the
+        Article 52(1) EU Charter proportionality principle): This deployment has
+        recorded that using an AI system is NOT necessary for this process, i.e.
+        it could reasonably be carried out by non-AI means, or has not recorded an
+        answer at all. Article 27 EU AI Act does not itself mandate a necessity
+        test, but deploying a high-risk AI system where it is not necessary is
+        difficult to justify under the general proportionality principle and
+        should be reconsidered or explicitly justified elsewhere in the FRIA."""@en
+    ] ;
+    sh:property [
+        sh:path fria:hasResponsibleContact ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message """RECOMMENDED: No named individual is recorded as accountable
+        for this deployment. Identifying a responsible contact supports the
+        internal governance arrangements required by Article 27(1)(f) and gives
+        affected persons and oversight bodies someone to address."""@en
+    ] .
+
+
+# SHAPE 5: model card needs documented permitted/prohibited uses - the
+# Commission's High-Risk AI Classification Guidelines (May 2026) require it.
+
+fria:ModelCardUsePolicyShape a sh:NodeShape ;
+    sh:targetClass fria:LargeLanguageModel ;
+    rdfs:label "Model Card Use Policy Shape"@en ;
+    sh:property [
+        sh:path fria:hasPermittedUseCase ;
+        sh:class fria:AnnexIIICategory ;
+        sh:minCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message """EU CLASSIFICATION GUIDELINES (MAY 2026) VIOLATION: No permitted use
+        cases documented, or a value is not a fria:AnnexIIICategory instance. The
+        Commission Guidelines on High-Risk AI Classification (May 2026, point 12)
+        require that GPAI models explicitly state what use cases they are intended
+        for, using the defined Annex III category individuals (e.g.
+        fria:AnnexIII_EssentialServices) - not an arbitrary string. This field is
+        missing from all current model card standards and is a key new requirement."""@en
+    ] ;
+    sh:property [
+        sh:path fria:hasProhibitedUseCase ;
+        sh:class fria:AnnexIIICategory ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message """RECOMMENDED: No explicitly prohibited use cases documented, or a value
+        is not a fria:AnnexIIICategory instance. The Commission Guidelines (May 2026,
+        point 12) recommend that GPAI models explicitly state what they should not be
+        used for, using the defined Annex III category individuals - not an arbitrary
+        string. This supports deployers in determining whether their intended use is
+        appropriate."""@en
+    ] .
+
+
+# SHAPE 6: risks need documented evidence behind them - mostly an academic
+# integrity thing, but also matters if this ever faced regulatory scrutiny.
+
+fria:RiskEvidenceShape a sh:NodeShape ;
+    sh:targetClass fria:FundamentalRightsRisk ;
+    rdfs:label "Risk Evidence Documentation Shape"@en ;
+    sh:property [
+        sh:path fria:hasEvidenceSource ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message """RECOMMENDED: No evidence source documented for this risk.
+        FRIA credibility requires that documented risks are grounded in verifiable
+        sources (academic papers, regulatory reports, incident databases).
+        Undocumented risk assertions may be challenged in regulatory review."""@en
+    ] ;
+    sh:property [
+        sh:path risk:hasRiskSource ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message """RECOMMENDED: No risk source documented for this risk (using DPV's
+        own risk:RiskSource class and risk:hasRiskSource property). Identifying the
+        structural or architectural cause of a risk - as distinct from its consequence,
+        impact, or mitigation - supports the Article 27(d) requirement to identify
+        specific risks of harm with enough precision to assess whether a given
+        mitigation actually addresses the cause rather than only the symptom."""@en
+    ] .
+
+
+# SHAPE 7: the model needs a model card, full stop - Article 53(1)(a) GPAI
+# requirement.
+
+fria:GPAIHasModelCardShape a sh:NodeShape ;
+    sh:targetClass fria:LargeLanguageModel ;
+    rdfs:label "GPAI Must Have Model Card"@en ;
+    sh:property [
+        sh:path fria:hasModelCard ;
+        sh:minCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message """ARTICLE 53(1)(a) VIOLATION: This GPAI model has no associated 
+        model card. Article 53(1)(a) of the EU AI Act requires GPAI providers to 
+        prepare and maintain technical documentation including a model card."""@en
+    ] .
+
+
+# SHAPE 8: model card should say something about training data privacy status.
+
+fria:TrainingDataDocumentationShape a sh:NodeShape ;
+    sh:targetClass fria:LargeLanguageModel ;
+    rdfs:label "Training Data Privacy Documentation Shape"@en ;
+    sh:property [
+        sh:path fria:hasProxyVariables ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message """MISSING: Proxy variable documentation. FRIA Question 31 asks
+        whether proxy variables that correlate with protected characteristics are
+        present in training data. This is a key bias risk assessment requirement
+        under Article 10 of the EU AI Act."""@en
+    ] .
+
+
+# SHAPE 9: a deployment-specific risk assessment (Section 8 of the ontology)
+# has to actually point at a real risk, and any baseline/effective severity
+# or likelihood it carries has to be a real dpv:Severity/dpv:Likelihood value,
+# not an arbitrary string or some unrelated URI. Same sh:class hardening this
+# project already did for hasRiskReversibility, hasHallucinationRate,
+# requiredOversightLevel etc. back on 2026-06-19 (see the "SHACL sh:class
+# hardening" entry in PROJECT_LOG.md) - leaving this new property with just a
+# minCount and no sh:class would've reopened the exact "irreversibel" typo
+# bug that session closed, just for severity/likelihood instead.
+
+fria:DeploymentRiskAssessmentShape a sh:NodeShape ;
+    sh:targetClass fria:DeploymentRiskAssessment ;
+    rdfs:label "Deployment Risk Assessment Well-Formedness Shape"@en ;
+    sh:property [
+        sh:path fria:assessesRisk ;
+        sh:class fria:FundamentalRightsRisk ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message """MALFORMED: This deployment risk assessment does not link to
+        exactly one fria:FundamentalRightsRisk via fria:assessesRisk, or the value
+        is not a real risk instance. A re-scoring that does not identify which
+        risk it re-scores cannot be used for anything."""@en
+    ] ;
+    sh:property [
+        sh:path fria:baselineSeverity ;
+        sh:class dpv:Severity ;
+        sh:minCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message """MALFORMED: fria:baselineSeverity missing, or its value is not
+        a member of DPV's dpv:Severity scale (e.g. risk:HighSeverity) - not an
+        arbitrary string or URI."""@en
+    ] ;
+    sh:property [
+        sh:path fria:effectiveSeverity ;
+        sh:class dpv:Severity ;
+        sh:minCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message """MALFORMED: fria:effectiveSeverity missing, or its value is not
+        a member of DPV's dpv:Severity scale (e.g. risk:HighSeverity) - not an
+        arbitrary string or URI."""@en
+    ] ;
+    sh:property [
+        sh:path fria:baselineLikelihood ;
+        sh:class dpv:Likelihood ;
+        sh:severity sh:Violation ;
+        sh:message """MALFORMED: fria:baselineLikelihood is present but its value is
+        not a member of DPV's dpv:Likelihood scale (e.g. risk:HighLikelihood) - not
+        an arbitrary string or URI."""@en
+    ] ;
+    sh:property [
+        sh:path fria:effectiveLikelihood ;
+        sh:class dpv:Likelihood ;
+        sh:severity sh:Violation ;
+        sh:message """MALFORMED: fria:effectiveLikelihood is present but its value is
+        not a member of DPV's dpv:Likelihood scale (e.g. risk:HighLikelihood) - not
+        an arbitrary string or URI."""@en
+    ] .
+
+
+# SHAPE 10: if a deployment risk assessment's effective severity or
+# likelihood differs from its baseline, fria:severityAdjustmentReason has to
+# be there too. An unexplained re-score tells a FRIA reader nothing - same
+# problem as an unexplained mitigation.
+
+fria:AdjustmentReasonRequiredShape a sh:NodeShape ;
+    sh:targetClass fria:DeploymentRiskAssessment ;
+    rdfs:label "Adjustment Reason Required When Effective Differs From Baseline"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message """ARTICLE 27(d) VIOLATION: This deployment risk assessment's
+        effective severity or likelihood differs from its baseline, but no
+        fria:severityAdjustmentReason is recorded explaining why. Article 27(d)
+        requires identification of specific risks of harm with enough precision
+        that a reader can tell why a deployment-specific rating differs from the
+        model's documented baseline."""@en ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                $this a fria:DeploymentRiskAssessment .
+                OPTIONAL { $this fria:baselineSeverity ?bs . ?bs rdf:value ?bsv . }
+                OPTIONAL { $this fria:effectiveSeverity ?es . ?es rdf:value ?esv . }
+                OPTIONAL { $this fria:baselineLikelihood ?bl . ?bl rdf:value ?blv . }
+                OPTIONAL { $this fria:effectiveLikelihood ?el . ?el rdf:value ?elv . }
+                FILTER(
+                    (bound(?bsv) && bound(?esv) && ?bsv != ?esv) ||
+                    (bound(?blv) && bound(?elv) && ?blv != ?elv)
+                )
+                FILTER NOT EXISTS { $this fria:severityAdjustmentReason ?reason . }
+            }
+        """ ;
+    ] .
+
+
+# SHAPE 11: if a fria:SeverityEscalationRule's trigger condition holds for a
+# deployment (Section 8.3) and that deployment's model has a risk of a type
+# the rule covers (Section 8.2), there needs to be a correctly-escalated
+# fria:DeploymentRiskAssessment for that risk. "Correctly escalated" means
+# the effective value sits exactly fria:escalationLevels ranks above the
+# baseline on DPV's 7-level scale - not just present, not just different,
+# the right amount different.
+#
+# The trigger-check FILTER mirrors the trigger-to-property dispatch that
+# fria_engine.py's rule evaluator does in Python (see the Section 8.3
+# comment in llm-fria-ontology-fixed.ttl). Both sides need to know how to
+# turn e.g. fria:ChildrenInvolvedTrigger into an actual check against
+# fria:childrenInvolved - that mapping only lives as documentation there
+# (deliberately, see Phase 3), not as RDF a machine could look up, so it
+# has to be hand-duplicated here.
+#
+# Getting this shape to actually run took two rounds of restructuring,
+# both found the hard way (full account in PROJECT_LOG.md, Section 8):
+#
+# 1. First draft put each trigger in its own UNION branch (roughly
+#    "{ ?trigger a fria:ChildrenInvolvedTrigger . $this fria:... true . }
+#    UNION { ... }"). Matched nothing, silently. Turns out SPARQL evaluates
+#    each UNION branch in its own scope before joining - a FILTER inside a
+#    branch that references a variable only bound outside it (here $this's
+#    boolean flags, even ?trigger itself) sees that variable as unbound and
+#    the whole branch dies, no matter what's bound elsewhere. OPTIONAL
+#    doesn't split scope like that, so the fix was OPTIONAL blocks plus one
+#    combined FILTER at the end.
+#
+# 2. Second draft ranked each value on the 7-level scale with a nested
+#    "{ SELECT ?s (COUNT(?s2) AS ?rank) WHERE {...} GROUP BY ?s }" subquery.
+#    Fine under plain rdflib, but pyshacl just hung once that was nested
+#    inside FILTER NOT EXISTS - still hung after switching to OPTIONAL too.
+#    Seems to be something specific to how pyshacl handles nested GROUP BY
+#    inside a SPARQLConstraint rather than a logic bug. A static lookup
+#    table wasn't an option either since SHACL bans VALUES inside
+#    sh:sparql constraints. Ended up replacing both subqueries with a flat
+#    BIND(IF(...)) chain against the 7 actual DPV rdf:values
+#    (0.01/0.1/0.25/0.5/0.75/0.9/0.99) - no subquery, no VALUES, runs in
+#    well under a second and checked out against a synthetic
+#    deployment+risk+rule graph before going in here.
+
+fria:SeverityEscalationAppliedShape a sh:NodeShape ;
+    sh:targetClass fria:HighRiskAIDeployment ;
+    rdfs:label "Severity Escalation Rules Must Be Applied"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message """ARTICLE 27(d) VIOLATION: A fria:SeverityEscalationRule's
+        trigger condition holds for this deployment, and its model has a
+        documented risk of a type the rule applies to, but no
+        fria:DeploymentRiskAssessment correctly escalating that risk's severity
+        or likelihood by the rule's fria:escalationLevels exists for it. Article
+        27(d) requires risks of harm to be assessed with enough precision to
+        reflect this deployment's actual context, not only the model's generic
+        baseline rating."""@en ;
+        sh:select """
+            SELECT DISTINCT $this (?risk AS ?path)
+            WHERE {
+                $this a fria:HighRiskAIDeployment ;
+                      fria:usesModel ?model .
+                ?model fria:hasFundamentalRightsRisk ?risk .
+                ?risk a ?riskType .
+
+                ?rule a fria:SeverityEscalationRule ;
+                      fria:appliesToRiskType ?riskType ;
+                      fria:triggerCondition ?trigger ;
+                      fria:escalationLevels ?levels ;
+                      fria:escalationTarget ?target .
+
+                OPTIONAL { $this fria:childrenInvolved ?childrenVal . }
+                OPTIONAL { $this fria:requiredOversightLevel ?oversightVal . }
+                OPTIONAL { $this fria:canTriggerLegalConsequences ?legalVal . }
+                OPTIONAL { $this fria:hasNonAIAlternative ?altVal . }
+                FILTER(
+                    (?trigger = fria:ChildrenInvolvedTrigger && ?childrenVal = true) ||
+                    (?trigger = fria:NoHumanOversightTrigger && bound(?oversightVal) && ?oversightVal != fria:HumanInTheLoopOversight) ||
+                    (?trigger = fria:LegalConsequenceTrigger && ?legalVal = true) ||
+                    (?trigger = fria:NoAlternativeChannelTrigger && ?altVal = false)
+                )
+
+                BIND(IF(?target = fria:SeverityTarget, dpv:hasSeverity, dpv:hasLikelihood) AS ?baseProp)
+                BIND(IF(?target = fria:SeverityTarget, fria:effectiveSeverity, fria:effectiveLikelihood) AS ?effProp)
+
+                ?risk ?baseProp ?baseline .
+                ?baseline rdf:value ?baseVal .
+                BIND(
+                    IF(?baseVal = 0.01, 0, IF(?baseVal = 0.1, 1, IF(?baseVal = 0.25, 2,
+                    IF(?baseVal = 0.5, 3, IF(?baseVal = 0.75, 4, IF(?baseVal = 0.9, 5,
+                    IF(?baseVal = 0.99, 6, -1)))))))
+                    AS ?baseRank
+                )
+
+                OPTIONAL {
+                    $this fria:hasRiskAssessment ?assessment .
+                    ?assessment fria:assessesRisk ?risk ;
+                                ?effProp ?eff .
+                    ?eff rdf:value ?effVal .
+                }
+                BIND(
+                    IF(?effVal = 0.01, 0, IF(?effVal = 0.1, 1, IF(?effVal = 0.25, 2,
+                    IF(?effVal = 0.5, 3, IF(?effVal = 0.75, 4, IF(?effVal = 0.9, 5,
+                    IF(?effVal = 0.99, 6, -1)))))))
+                    AS ?effRank
+                )
+                FILTER(!bound(?effVal) || ?effRank != ?baseRank + ?levels)
+            }
+        """ ;
+    ] .

@@ -1,0 +1,173 @@
+<!--
+  The actual FRIA document content, shared between the on-screen view
+  (document.html) and the PDF export (document_pdf.html) so the two never
+  drift out of sync - only the surrounding page chrome/CSS differs between
+  them.
+-->
+<article class="document">
+  <header class="doc-header">
+    <p class="doc-kicker">Fundamental Rights Impact Assessment</p>
+    <h1>{{ form.system_name or model.label }}</h1>
+    <p class="doc-sub">{{ form.org_name }} &middot; Generated {{ generated_on }}</p>
+
+
+
+    <p class="doc-legal">Prepared pursuant to Article 27 of Regulation (EU) 2024/1689 (the EU AI Act)</p>
+  </header>
+
+  <section class="doc-section">
+    <h2>Identification</h2>
+    <table class="doc-table">
+      <tr><th>Deploying authority</th><td>{{ form.org_name }}</td></tr>
+      <tr><th>AI system</th><td>{{ model.label }} (provider: {{ model.creator }})</td></tr>
+      <tr><th>Annex III category</th><td>{% if annex %}{{ annex.notation }} {{ annex.label }}{% endif %}</td></tr>
+      <tr><th>Public authority deployer</th><td>{{ 'Yes' if form.is_public_authority == 'yes' else 'No' }}</td></tr>
+
+      <tr><th>Legal basis</th><td>{{ label_for('legal_basis', form.legal_basis) }}</td></tr>
+      <tr><th>AI necessary for this process</th><td>{{ 'Yes' if form.is_ai_necessary == 'yes' else 'No' }}</td></tr>
+      <tr><th>Responsible contact</th>
+        <td>{% if form.contact_name %}{{ form.contact_name }}{% if form.contact_role %} ({{ form.contact_role }}){% endif %}{% if form.contact_email %} {{ form.contact_email }}{% endif %}{% else %}Not documented{% endif %}</td></tr>
+      <tr><th>FRIA legally required</th><td>Yes, Annex III deployment by a public authority (Article 27)</td></tr>
+      <tr>
+        <th>Automated completeness check</th>
+        <td>
+          {% if report.conforms %}All mandatory fields documented
+          {% else %}{{ report.violations|length }} requirement(s) outstanding, see compliance check
+          {% endif %}
+        </td>
+
+      </tr>
+    </table>
+  </section>
+
+  <section class="doc-section">
+    <h2>AI System Description</h2>
+    <p>{{ model.label }}, provided by {{ model.creator }}, is deployed in a
+       {{ label_for('adaptation', form.adaptation_type) }} configuration for this use case.</p>
+    <table class="doc-table">
+      <tr><th>Hallucination rate</th><td>{{ model.hallucination_rate or 'Not documented' }}</td></tr>
+      <tr><th>Explainability level</th><td>{{ model.explainability_level or 'Not documented' }}</td></tr>
+      <tr><th>Overconfidence tendency</th><td>{{ model.overconfidence_tendency or 'Not documented' }}</td></tr>
+      <tr><th>Proxy variables present in training data</th>
+        <td>{{ 'Yes' if model.proxy_variables else ('No' if model.proxy_variables is not none else 'Not documented') }}</td></tr>
+    </table>
+
+
+    {% if training_data_source %}<p class="muted small">Training data: {{ training_data_source }}</p>{% endif %}
+    {% if permitted_uses %}<p><strong>Permitted uses:</strong> {{ permitted_uses|join(', ') }}</p>{% endif %}
+    {% if prohibited_uses %}<p><strong>Prohibited uses:</strong> {{ prohibited_uses|join(', ') }}</p>{% endif %}
+  </section>
+
+  <section class="doc-section">
+    <h2>(a) Deployer's Process</h2>
+    <p>{{ form.supports_decision }}</p>
+    <p>The AI system intervenes at the <strong>{{ label_for('decision_stage', form.decision_stage) }}</strong> stage.
+       Its output {{ 'can' if form.can_trigger_legal_consequences == 'yes' else 'cannot' }} directly trigger legal
+
+
+
+       consequences for an affected individual.</p>
+  </section>
+
+  <section class="doc-section">
+    <h2>(b) Period and Frequency of Use</h2>
+    <p>Deployment start date: <strong>{{ form.deployment_start_date }}</strong>.
+       Deployment end date: <strong>{{ form.deployment_end_date or 'Not planned / open-ended' }}</strong>.
+       Frequency of use: <strong>{{ label_for('frequency', form.deployment_frequency) }}</strong>.</p>
+  </section>
+
+  <section class="doc-section">
+    <h2>(c) Categories of Affected Persons</h2>
+
+
+
+    {% if affected_groups %}
+    <ul>
+      {% for g in affected_groups %}<li>{{ g }}</li>{% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">No specific affected groups are documented for this Annex III category.</p>
+    {% endif %}
+    <p>Minors are <strong>{{ 'affected' if form.children_involved == 'yes' else 'not affected' }}</strong> by decisions
+       under this deployment. Affected individuals <strong>{{ 'are' if form.ai_disclosure == 'yes' else 'are not' }}</strong>
+       informed that an AI system contributed to the outcome. A non-AI alternative pathway
+
+       <strong>{{ 'is' if form.non_ai_alternative == 'yes' else 'is not' }}</strong> available.</p>
+  </section>
+
+  <section class="doc-section">
+    <h2>(d) Specific Risks of Harm</h2>
+    {% if top_rights %}
+    <p>The EU Charter rights most frequently implicated by this deployment are:
+       {% for r, c in top_rights[:5] %}{{ r }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+    {% endif %}
+    <table class="doc-table risk-table">
+
+
+      <thead>
+        <tr><th>Risk</th><th>Severity</th><th>Likelihood</th><th>Reversibility</th><th>Rights affected</th><th>Affected groups</th></tr>
+      </thead>
+      <tbody>
+      {% for r in primary_risks %}
+      <tr>
+        <td>
+          <strong>{{ r.label }}</strong>
+          <div class="muted small">{{ r.comment }}</div>
+          {% if r.source_label %}<div class="muted small">Risk source: {{ r.source_label }}</div>{% endif %}
+
+          {% if r.adjustment_reason %}<div class="muted small">Deployment-specific re-scoring: {{ r.adjustment_reason }}</div>{% endif %}
+        </td>
+        <td>{% if r.effective_severity and r.effective_severity != r.severity %}{{ r.severity or 'N/A' }} &rarr; <strong>{{ r.effective_severity }}</strong>{% else %}{{ r.severity or 'N/A' }}{% endif %}</td>
+        <td>{% if r.effective_likelihood and r.effective_likelihood != r.likelihood %}{{ r.likelihood or 'N/A' }} &rarr; <strong>{{ r.effective_likelihood }}</strong>{% else %}{{ r.likelihood or 'N/A' }}{% endif %}</td>
+        <td>{{ r.reversibility or 'N/A' }}</td>
+        <td>{{ r.rights|join(', ') }}</td>
+        <td>{{ r.groups|join(', ') }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% if other_risks %}
+    <p class="muted small">{{ other_risks|length }} additional risk(s) are documented for this model in other Annex III
+       contexts and are not listed above.</p>
+
+
+
+    {% endif %}
+  </section>
+
+  <section class="doc-section">
+    <h2>(e) Human Oversight Measures</h2>
+    <table class="doc-table">
+      <tr><th>Required oversight level</th><td>{{ label_for('oversight', form.oversight_level) }}</td></tr>
+      <tr><th>Staff training conducted</th><td>{{ 'Yes' if form.staff_training == 'yes' else 'No' }}</td></tr>
+      <tr><th>Individual explanation mechanism</th><td>{{ 'Yes' if form.individual_explanation == 'yes' else 'No' }}</td></tr>
+      <tr><th>Next review date for this FRIA</th><td>{{ form.next_review_date or 'Not scheduled' }}</td></tr>
+    </table>
+  </section>
+
+  <section class="doc-section">
+
+
+    <h2>(f) Mitigation and Remedial Measures</h2>
+    {% if mitigations %}
+    <ul>
+      {% for m in mitigations %}
+      <li><strong>{{ m.label }}</strong>{% if m.comment %} {{ m.comment }}{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    <table class="doc-table">
+      <tr><th>Appeal / complaint mechanism</th><td>{{ 'Yes' if form.appeal_mechanism == 'yes' else 'No' }}</td></tr>
+      <tr><th>Withdrawal procedure</th><td>{{ 'Yes' if form.withdrawal_procedure == 'yes' else 'No' }}</td></tr>
+      <tr><th>Systemic effect monitoring</th><td>{{ 'Yes' if form.systemic_monitoring == 'yes' else 'No' }}</td></tr>
+    </table>
+
+
+  </section>
+
+  <footer class="doc-footer">
+    <p class="muted small">Generated by the FRIA Drafting Assistant on {{ generated_on }}, from the published model card
+       for {{ model.label }} and the answers supplied by {{ form.org_name }}. This draft should be reviewed by a
+       qualified officer before submission as the organisation's Article 27 Fundamental Rights Impact Assessment.</p>
+  </footer>
+</article>

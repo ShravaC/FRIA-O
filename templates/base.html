@@ -1,0 +1,22 @@
+<!-- shared page skeleton - every other template extends this and just fills in title/content -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}FRIA Drafting Assistant{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar no-print">
+  <div class="topbar-inner">
+    <a class="brand" href="{{ url_for('index') }}">FRIA Drafting Assistant</a>
+    <span class="brand-sub">EU AI Act &middot; Article 27</span>
+  </div>
+
+</header>
+<main class="container">
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

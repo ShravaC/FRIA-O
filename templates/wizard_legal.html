@@ -1,0 +1,116 @@
+{% extends "wizard_base.html" %}
+{% block step_title %}Deployer identity and legal basis{% endblock %}
+{% block fields %}
+<div class="field">
+  <label for="org_name">Deploying organisation</label>
+  <input type="text" id="org_name" name="org_name" value="{{ form.org_name or '' }}" placeholder="e.g. Dublin City Council" required>
+  <p class="hint">Article 27 EU AI Act's Fundamental Rights Impact Assessment obligation is attributed to a specific deployer, who must be clearly identified.</p>
+</div>
+
+<div class="field">
+  <label for="system_name">Name of this deployment / system</label>
+  <input type="text" id="system_name" name="system_name" value="{{ form.system_name or '' }}" placeholder="e.g. Welfare Benefit Eligibility Support System">
+  <p class="hint">Part of describing your deployment, per Article 27(1)(a) EU AI Act (a description of the deployer's processes in which the AI system will be used).</p>
+</div>
+
+
+
+
+<div class="field">
+  <label>Is your organisation a public authority, or acting on behalf of one?</label>
+  <div class="radio-row">
+    <label class="radio-pill"><input type="radio" name="is_public_authority" value="yes" {{ 'checked' if form.is_public_authority == 'yes' else '' }} required> Yes</label>
+    <label class="radio-pill"><input type="radio" name="is_public_authority" value="no" {{ 'checked' if form.is_public_authority == 'no' else '' }}> No</label>
+  </div>
+  <p class="hint">Article 27 requires a FRIA only where the deployer is a public authority or acting on its behalf.</p>
+</div>
+
+<div class="field">
+  <label for="annex_category">Annex III high-risk category</label>
+  <select id="annex_category" name="annex_category" required>
+    <option value="" disabled {{ 'selected' if not form.annex_category else '' }}>Select a category&hellip;</option>
+    {% for c in annex_categories %}
+
+
+    <option value="{{ c.uri }}" {{ 'selected' if form.annex_category == c.uri else '' }}>{{ c.notation }} {{ c.label }}</option>
+    {% endfor %}
+  </select>
+  <p class="hint">Article 6(2) EU AI Act: AI systems referred to in Annex III are automatically classified as high-risk. Your category determines which Annex III obligations, risks, and permitted/prohibited uses apply.</p>
+</div>
+
+<div class="field">
+  <label for="adaptation_type">How has the AI model been adapted for this deployment?</label>
+  <select id="adaptation_type" name="adaptation_type" required>
+    <option value="" disabled {{ 'selected' if not form.adaptation_type else '' }}>Select&hellip;</option>
+    {% for value, display in adaptation_types %}
+    <option value="{{ value }}" {{ 'selected' if form.adaptation_type == value else '' }}>{{ display }}</option>
+    {% endfor %}
+  </select>
+  <ul class="hint-list">
+
+
+    <li><strong>Off-the-shelf</strong>  used as provided by the original developer, with no further training or customisation for this deployment.</li>
+    <li><strong>Fine-tuned</strong>  further trained on domain-specific or deployment-specific data to adapt its behaviour.</li>
+    <li><strong>Prompt-engineered / instructed</strong>  the underlying model is unchanged, but is guided through carefully designed instructions rather than retraining.</li>
+    <li><strong>Retrieval-Augmented Generation (RAG)</strong>  the model is combined with a document or database lookup step, sourcing facts from a specific corpus when answering.</li>
+    <li><strong>Hybrid</strong>  two or more of the above adaptation methods combined.</li>
+  </ul>
+  <p class="hint">Feeds into the risk assessment required by Article 27(1)(d) EU AI Act, since how a model was adapted directly affects which risks are amplified or reduced for this deployment.</p>
+</div>
+
+<div class="field">
+
+
+
+  <label for="legal_basis">Legal basis for the deployment and any personal data processing</label>
+  <select id="legal_basis" name="legal_basis" required>
+    <option value="" disabled {{ 'selected' if not form.legal_basis else '' }}>Select&hellip;</option>
+    {% for value, display in legal_bases %}
+    <option value="{{ value }}" {{ 'selected' if form.legal_basis == value else '' }}>{{ display }}</option>
+    {% endfor %}
+  </select>
+  <ul class="hint-list">
+    <li><strong>Public interest / official authority</strong> &mdash; the processing is necessary to carry out a task your organisation is legally responsible for, or to exercise official authority vested in it.</li>
+    <li><strong>Legal obligation</strong> &mdash; your organisation is legally required to process this data to comply with a specific law.</li>
+    <li><strong>Consent</strong> &mdash; the affected individual has given clear, informed, freely given permission for this specific processing.</li>
+    <li><strong>Contract</strong> &mdash; the processing is necessary to perform a contract with the individual, or to take steps they requested before entering into one.</li>
+
+
+
+  </ul>
+  <p class="hint">Grounded in Article 6(1) GDPR (lawful basis for processing) and forms part of the process description required by Article 27(1)(a) EU AI Act.</p>
+</div>
+
+<div class="field">
+  <label>Is using an AI system actually necessary here, could this process not reasonably be carried out by non-AI means?</label>
+  <div class="radio-row">
+    <label class="radio-pill"><input type="radio" name="is_ai_necessary" value="yes" {{ 'checked' if form.is_ai_necessary == 'yes' else '' }} required> Yes, AI is necessary</label>
+    <label class="radio-pill"><input type="radio" name="is_ai_necessary" value="no" {{ 'checked' if form.is_ai_necessary == 'no' else '' }}> No, non-AI means would suffice</label>
+  </div>
+
+
+
+  <p class="hint">A necessity-and-proportionality test, by analogy with Article 35(7)(b) GDPR and the Article 52(1) EU Charter proportionality principle: deploying a high-risk AI system where it isn't necessary is hard to justify.</p>
+</div>
+
+<div class="field-row">
+  <div class="field">
+    <label for="contact_name">Responsible contact- name</label>
+    <input type="text" id="contact_name" name="contact_name" value="{{ form.contact_name or '' }}" placeholder="e.g. Jane Murphy" required>
+  </div>
+  <div class="field">
+    <label for="contact_role">Responsible contact- role</label>
+    <input type="text" id="contact_role" name="contact_role" value="{{ form.contact_role or '' }}" placeholder="e.g. System Owner">
+  </div>
+</div>
+<div class="field">
+
+
+  <label for="contact_email">Responsible contact- email</label>
+  <input type="email" id="contact_email" name="contact_email" value="{{ form.contact_email or '' }}" placeholder="e.g. jane.murphy@example.ie">
+  <p class="hint">Article 27(1)(f) EU AI Act requires arrangements for internal governance and complaint mechanisms - a named, accountable contact is who affected persons and oversight bodies can address.</p>
+</div>
+{% endblock %}
+{% block back_link %}
+<a class="btn btn-text" href="{{ url_for('wizard_model') }}">Back</a>
+{% endblock %}

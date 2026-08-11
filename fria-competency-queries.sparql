@@ -1,0 +1,378 @@
+# SPARQL competency queries
+#
+# questions against the ontology + model card data, proving a computer
+# can pull FRIA answers out of a model card instead of a human reading it
+# by hand. Each one maps to a competency question from the dissertation
+# methodology - basically "could a deployer or regulator actually get this
+# answer out of the graph."
+#
+# Load the ontology and model card files into Apache Jena Fuseki and run
+# these in the query panel. Or skip Fuseki entirely: 8 of these are already
+# wired up and runnable with `python run_sparql_queries.py`.
+
+#PREFIX rdf:       <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+#PREFIX rdfs:      <http://www.w3.org/2000/01/rdf-schema#>
+#PREFIX dpv:       <https://w3id.org/dpv#>
+#PREFIX risk:      <https://w3id.org/dpv/risk#>
+#PREFIX eu-rights: <https://w3id.org/dpv/legal/eu/rights#>
+#PREFIX fria:      <https://w3id.org/llm-fria#>
+#PREFIX ex:        <https://example.org/modelcards/>
+#PREFIX dct:       <http://purl.org/dc/terms/>
+#PREFIX xsd:       <http://www.w3.org/2001/XMLSchema#>
+
+PREFIX rdf:       <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs:      <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX dpv:       <https://w3id.org/dpv#>
+PREFIX risk:      <https://w3id.org/dpv/risk#>
+PREFIX fria:      <https://w3id.org/llm-fria#>
+PREFIX ex:        <https://example.org/modelcards/>
+PREFIX vcard:     <http://www.w3.org/2006/vcard/ns#>
+PREFIX xsd:       <http://www.w3.org/2001/XMLSchema#>
+PREFIX dct:       <http://purl.org/dc/terms/>
+
+
+# QUERY 1, FRIA Section F (Fundamental Rights Identification)
+#
+# Competency Question: "What fundamental rights risks does GPT-4 have
+# when used for welfare benefit decisions?"
+#
+# The flagship query, really - a deployer runs this and gets Section F of
+# their Article 27 FRIA populated straight from the model card.
+
+SELECT ?riskLabel ?right ?rightLabel ?severity ?likelihood ?reversibility ?affectedGroup ?affectedGroupLabel
+WHERE {
+    ex:DublinWelfareDeployment fria:usesModel ?model .
+    ?model fria:hasFundamentalRightsRisk ?risk .
+    ?risk rdfs:label ?riskLabel .
+    ?risk fria:affectsRight ?right .
+    OPTIONAL { ?right rdfs:label ?rightLabel . }
+    ?risk dpv:hasSeverity ?severity .
+    ?risk dpv:hasLikelihood ?likelihood .
+    OPTIONAL { ?risk fria:hasRiskReversibility ?reversibility . }
+    OPTIONAL {
+        ?risk fria:affectsGroup ?affectedGroup .
+        OPTIONAL { ?affectedGroup rdfs:label ?affectedGroupLabel . }
+    }
+}
+ORDER BY DESC(?severity)
+
+# Expected output: 12 risks with Charter rights, severity, likelihood,
+# reversibility and affected groups, ready to paste into the FRIA.
+#
+# ?right, ?severity, ?likelihood, ?reversibility, ?affectedGroup are all
+# concept URIs from DPV/fria:/airo: (risk:VeryHighSeverity, fria:Irreversible,
+# fria:Migrants, airo:AISubject, that sort of thing). Labels resolve fine for
+# fria: terms since those live in llm-fria-ontology-fixed.ttl, but the DPV
+# risk:, eu-rights: and airo: terms only get a label if those vocabularies are
+# also loaded into the store - hence ?rightLabel and ?affectedGroupLabel being
+# OPTIONAL. Either way you still get the bare URI back, so the query never
+# quietly returns zero rows just because a label's missing.
+
+
+# QUERY 2, FRIA Section J (Mitigation and Safeguards)
+#
+# Competency Question: "What mitigation measures are documented for the
+# fundamental rights risks of GPT-4?"
+#
+# FRIA questions 67-70 - what safeguards, technical or organisational, exist.
+
+SELECT ?riskLabel ?mitigationLabel ?mitigationComment
+WHERE {
+    ex:GPT4 fria:hasFundamentalRightsRisk ?risk .
+    ?risk rdfs:label ?riskLabel .
+    ?risk fria:hasMitigationMeasure ?mitigation .
+    ?mitigation rdfs:label ?mitigationLabel .
+    OPTIONAL { ?mitigation rdfs:comment ?mitigationComment . }
+}
+ORDER BY ?riskLabel
+
+
+# QUERY 3, Article 27(c) Affected Groups
+#
+# Competency Question: "Which vulnerable groups are at risk from
+# AI systems using GPT-4 in welfare benefit decisions?"
+#
+# Article 27(c) - categories of natural persons and groups likely affected.
+
+SELECT DISTINCT ?group ?groupLabel ?riskLabel ?right
+WHERE {
+    ex:GPT4 fria:hasFundamentalRightsRisk ?risk .
+    ?risk fria:affectsGroup ?group .
+    OPTIONAL { ?group rdfs:label ?groupLabel . }
+    ?risk rdfs:label ?riskLabel .
+    ?risk fria:affectsRight ?right .
+}
+ORDER BY ?group
+
+
+# QUERY 4, Cross-Sector Risk Relevance
+#
+# Competency Question: "Which LLM risks are relevant to the
+# Essential Services Annex III category specifically?"
+#
+# Lets a deployer narrow the full risk list down to just what applies to
+# their own deployment context.
+
+SELECT ?riskType ?riskLabel ?severity
+WHERE {
+    ?model a fria:LargeLanguageModel .
+    ?model fria:hasFundamentalRightsRisk ?risk .
+    ?risk a ?riskType .
+    ?risk rdfs:label ?riskLabel .
+    ?risk fria:relevantForAnnexIII fria:AnnexIII_EssentialServices .
+    ?risk dpv:hasSeverity ?severity .
+    FILTER(?riskType != fria:FundamentalRightsRisk)
+    FILTER(?riskType != fria:LLMSpecificFundamentalRightsRisk)
+}
+ORDER BY ?severity
+
+
+# QUERY 5, FRIA Completeness Check (mirrors SHACL validation)
+#
+# Competency Question: "Does this model card contain all information
+# required for an Article 27 FRIA?"
+#
+# Same idea as the SHACL shapes, just done in plain SPARQL - returns any
+# risk missing a mandatory property, to show the compliance check doesn't
+# strictly need SHACL to exist.
+
+SELECT ?riskLabel ?missingProperty
+WHERE {
+    {
+        ex:GPT4 fria:hasFundamentalRightsRisk ?risk .
+        ?risk rdfs:label ?riskLabel .
+        FILTER NOT EXISTS { ?risk dpv:hasSeverity ?sev }
+        BIND("dpv:hasSeverity" AS ?missingProperty)
+    }
+    UNION
+    {
+        ex:GPT4 fria:hasFundamentalRightsRisk ?risk .
+        ?risk rdfs:label ?riskLabel .
+        FILTER NOT EXISTS { ?risk fria:affectsRight ?right }
+        BIND("fria:affectsRight" AS ?missingProperty)
+    }
+    UNION
+    {
+        ex:GPT4 fria:hasFundamentalRightsRisk ?risk .
+        ?risk rdfs:label ?riskLabel .
+        FILTER NOT EXISTS { ?risk fria:affectsGroup ?group }
+        BIND("fria:affectsGroup" AS ?missingProperty)
+    }
+    UNION
+    {
+        ex:GPT4 fria:hasFundamentalRightsRisk ?risk .
+        ?risk rdfs:label ?riskLabel .
+        FILTER NOT EXISTS { ?risk fria:hasMitigationMeasure ?mitigation }
+        BIND("fria:hasMitigationMeasure" AS ?missingProperty)
+    }
+}
+
+# Expected output against the bundled gpt4-welfare-modelcard.ttl: zero rows,
+# since all 12 risks already have severity, rights, groups and mitigations.
+# Comment out a property in the data file to watch this surface the gap -
+# same thing fria-validation-shapes.ttl checks formally.
+
+
+# QUERY 6, Irreversible High-Severity Risks (priority for FRIA)
+#
+# Competency Question: "Which risks cause irreversible harms with
+# high or very high severity?"
+#
+# Prioritisation helper - which risks stay unacceptable no matter what
+# mitigation is applied (FRIA Question 66).
+
+SELECT ?riskLabel ?right ?severity
+WHERE {
+    ex:GPT4 fria:hasFundamentalRightsRisk ?risk .
+    ?risk rdfs:label ?riskLabel .
+    ?risk fria:affectsRight ?right .
+    ?risk dpv:hasSeverity ?severity .
+    ?risk fria:hasRiskReversibility fria:Irreversible .
+    FILTER(?severity IN (risk:HighSeverity, risk:VeryHighSeverity, risk:ExtremelyHighSeverity))
+}
+
+
+# QUERY 7, Residual Risks After Mitigation (FRIA Section K)
+#
+# Competency Question: "What risks remain after all mitigations
+# have been applied?"
+#
+# FRIA Question 74, residual risk - needed for the proportionality
+# assessment.
+
+SELECT ?originalRiskLabel ?residualRiskLabel ?residualSeverity
+WHERE {
+    ?residual a dpv:ResidualRisk .
+    ?residual rdfs:label ?residualRiskLabel .
+    ?residual dpv:isResidualRiskOf ?original .
+    ?original rdfs:label ?originalRiskLabel .
+    OPTIONAL {
+        ?residual dpv:hasSeverity ?sev .
+        ?sev rdfs:label ?residualSeverity .
+    }
+}
+
+
+# QUERY 8, FRIA Rights Impact Count by Charter Article
+#
+# Competency Question: "Which Charter rights are most frequently
+# threatened by GPT-4's documented risks?"
+#
+# Aggregate view for the proportionality analysis - which rights come up
+# most across the documented risks.
+
+SELECT ?right (COUNT(?risk) AS ?numberOfRisks)
+WHERE {
+    ex:GPT4 fria:hasFundamentalRightsRisk ?risk .
+    ?risk fria:affectsRight ?right .
+}
+GROUP BY ?right
+ORDER BY DESC(?numberOfRisks)
+
+
+# QUERY 9, Cumulative and Systemic Risks (FRIA Question 65, HUDERIA)
+#
+# Competency Question: "Which risks can combine to produce larger
+# systemic harms?"
+#
+# Feeds the HUDERIA governance assessment and FRIA Question 65 on
+# cumulative/systemic effects.
+
+SELECT ?riskLabel ?right ?severity
+WHERE {
+    ex:GPT4 fria:hasFundamentalRightsRisk ?risk .
+    ?risk fria:hasCumulativeRisk true .
+    ?risk rdfs:label ?riskLabel .
+    ?risk fria:affectsRight ?right .
+    ?risk dpv:hasSeverity ?severity .
+}
+
+
+# QUERY 10, Deployment Overview Summary (for regulators)
+#
+# Competency Question: "Give me a complete overview of the
+# Dublin welfare deployment, which model, which Annex III category,
+# FRIA required, oversight level, and how many risks are documented."
+#
+# The entry-point query for a regulator or auditor looking at one specific
+# deployment.
+
+SELECT ?deploymentLabel ?modelLabel ?annexCategory ?friaRequired ?oversightLevel
+       (COUNT(?risk) AS ?totalRisks)
+WHERE {
+    ex:DublinWelfareDeployment rdfs:label ?deploymentLabel .
+    ex:DublinWelfareDeployment fria:usesModel ?model .
+    ?model rdfs:label ?modelLabel .
+    ex:DublinWelfareDeployment fria:fallsUnderAnnexIII ?annex .
+    ?annex rdfs:label ?annexCategory .
+    ex:DublinWelfareDeployment fria:requiresFRIA ?friaRequired .
+    ex:DublinWelfareDeployment fria:requiredOversightLevel ?oversightLevelConcept .
+    ?oversightLevelConcept rdfs:label ?oversightLevel .
+    ?model fria:hasFundamentalRightsRisk ?risk .
+}
+GROUP BY ?deploymentLabel ?modelLabel ?annexCategory ?friaRequired ?oversightLevel
+
+
+# QUERY 11, Deployment-Specific Risk Escalations (Section 8)
+#
+# Competency Question: "Which risks were escalated for a given deployment,
+# and why?"
+#
+# Article 27(d) again - a deployment-specific rating that departs from the
+# model's generic baseline is itself part of "specific risks of harm," so a
+# reader needs baseline, effective rating and the reason together, not just
+# the final number on its own.
+
+SELECT ?riskLabel ?baselineSeverityLabel ?effectiveSeverityLabel
+       ?baselineLikelihoodLabel ?effectiveLikelihoodLabel ?reason
+WHERE {
+    ex:DublinWelfareDeployment fria:hasRiskAssessment ?assessment .
+    ?assessment fria:assessesRisk ?risk .
+    ?risk rdfs:label ?riskLabel .
+    OPTIONAL { ?assessment fria:baselineSeverity ?bs . OPTIONAL { ?bs rdfs:label ?baselineSeverityLabel . } }
+    OPTIONAL { ?assessment fria:effectiveSeverity ?es . OPTIONAL { ?es rdfs:label ?effectiveSeverityLabel . } }
+    OPTIONAL { ?assessment fria:baselineLikelihood ?bl . OPTIONAL { ?bl rdfs:label ?baselineLikelihoodLabel . } }
+    OPTIONAL { ?assessment fria:effectiveLikelihood ?el . OPTIONAL { ?el rdfs:label ?effectiveLikelihoodLabel . } }
+    OPTIONAL { ?assessment fria:severityAdjustmentReason ?reason . }
+}
+ORDER BY ?riskLabel
+
+# Expected output against the bundled gpt4-welfare-modelcard.ttl: one row
+# per fria:DeploymentRiskAssessment on ex:DublinWelfareDeployment, baseline
+# next to effective rating next to the reason they differ. ?baselineSeverityLabel
+# etc. are OPTIONAL for the same reason as Query 1 - DPV's risk: individuals
+# only get a label if the real DPV vocabulary is loaded too, but you still
+# get the bare URI (risk:VeryHighSeverity etc.) regardless.
+
+
+# QUERY 12 - Groups A + B: system, legal context and deployment process
+# Covers CQ-A2, A4, A5, A6, B1, B2, B3, B4, B5
+# One row for the deployment. Unpopulated optionals (A6 isAINecessary,
+# B2 end date) come back unbound rather than dropping the row.
+SELECT ?isPublicAuthority ?adaptationType ?legalBasis ?aiNecessary
+       ?supportsDecision ?startDate ?endDate ?frequency
+       ?canTriggerLegalConsequences ?decisionStage ?hasNonAIAlternative
+WHERE {
+    ex:DublinWelfareDeployment a fria:HighRiskAIDeployment .
+    OPTIONAL { ex:DublinWelfareDeployment fria:isPublicAuthorityDeployer   ?isPublicAuthority . }
+    OPTIONAL { ex:DublinWelfareDeployment fria:deploymentAdaptationType    ?adaptationType . }
+    OPTIONAL { ex:DublinWelfareDeployment fria:hasLegalBasis               ?legalBasis . }
+    OPTIONAL { ex:DublinWelfareDeployment fria:isAINecessary               ?aiNecessary . }
+    OPTIONAL { ex:DublinWelfareDeployment fria:supportsDecision            ?supportsDecision . }
+    OPTIONAL { ex:DublinWelfareDeployment fria:deploymentStartDate         ?startDate . }
+    OPTIONAL { ex:DublinWelfareDeployment fria:deploymentEndDate           ?endDate . }
+    OPTIONAL { ex:DublinWelfareDeployment fria:deploymentFrequency         ?frequency . }
+    OPTIONAL { ex:DublinWelfareDeployment fria:canTriggerLegalConsequences ?canTriggerLegalConsequences . }
+    OPTIONAL { ex:DublinWelfareDeployment fria:decisionStage               ?decisionStage . }
+    OPTIONAL { ex:DublinWelfareDeployment fria:hasNonAIAlternative         ?hasNonAIAlternative . }
+}
+
+
+# QUERY 13 - Group C: affected persons (deployment-level facts)
+# Covers CQ-C3 (children involved). fria:hasAIDisclosureToAffectedPersons is
+# Article 26(11) transparency evidence, not on the final 34-CQ list.
+# (B5 non-AI alternative already returned in Query 12.)
+SELECT ?childrenInvolved ?aiDisclosureToSubjects
+WHERE {
+    ex:DublinWelfareDeployment a fria:HighRiskAIDeployment .
+    OPTIONAL { ex:DublinWelfareDeployment fria:childrenInvolved                 ?childrenInvolved . }
+    OPTIONAL { ex:DublinWelfareDeployment fria:hasAIDisclosureToAffectedPersons ?aiDisclosureToSubjects . }
+}
+
+# QUERY 14 - Group D: per-risk source and full characterisation
+# Covers CQ-D6 (risk source/cause) and CQ-D7 (severity + likelihood +
+# duration + scale). One row per (risk, source) of the deployed model.
+# D3/D4 severity+likelihood also appear here consolidated with D6/D7.
+SELECT ?riskLabel ?severity ?likelihood ?sourceLabel ?duration ?scale
+WHERE {
+    ex:DublinWelfareDeployment fria:usesModel ?model .
+    ?model fria:hasFundamentalRightsRisk ?risk .
+    ?risk rdfs:label ?riskLabel .
+    OPTIONAL { ?risk dpv:hasSeverity     ?severity . }
+    OPTIONAL { ?risk dpv:hasLikelihood   ?likelihood . }
+    OPTIONAL { ?risk risk:hasRiskSource  ?source .
+               OPTIONAL { ?source rdfs:label ?sourceLabel . } }
+    OPTIONAL { ?risk fria:impactDuration ?duration . }
+    OPTIONAL { ?risk fria:impactScale    ?scale . }
+}
+ORDER BY ?riskLabel
+
+
+# QUERY 15 - Group G: governance and remedy
+# Covers CQ-G1 (appeal), G2 (individual explanation), G3 (responsible
+# contact + staff training as governance evidence), G4 (withdrawal),
+# G5 (systemic monitoring). Contact optional/unbound if not asserted.
+SELECT ?hasAppealMechanism ?providesIndividualExplanation
+       ?contactName ?contactEmail ?staffTrainingConducted
+       ?hasWithdrawalProcedure ?hasSystemicMonitoring
+WHERE {
+    ex:DublinWelfareDeployment a fria:HighRiskAIDeployment .
+    OPTIONAL { ex:DublinWelfareDeployment fria:hasAppealMechanism                ?hasAppealMechanism . }
+    OPTIONAL { ex:DublinWelfareDeployment fria:hasIndividualExplanationMechanism ?providesIndividualExplanation . }
+    OPTIONAL { ex:DublinWelfareDeployment fria:hasResponsibleContact ?contact .
+               OPTIONAL { ?contact vcard:fn       ?contactName . }
+               OPTIONAL { ?contact vcard:hasEmail ?contactEmail . } }
+    OPTIONAL { ex:DublinWelfareDeployment fria:staffTrainingConducted            ?staffTrainingConducted . }
+    OPTIONAL { ex:DublinWelfareDeployment fria:hasWithdrawalProcedure            ?hasWithdrawalProcedure . }
+    OPTIONAL { ex:DublinWelfareDeployment fria:hasSystemicEffectMonitoring       ?hasSystemicMonitoring . }
+}

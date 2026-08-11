@@ -1,0 +1,28 @@
+<!-- shared wizard skeleton: step bar + form box + Continue button. each wizard_*.html just fills in its own "fields" block -->
+{% extends "base.html" %}
+{% block content %}
+<div class="wizard">
+  <ol class="steps no-print">
+    {% for s in steps %}
+    <li class="{{ 'active' if loop.index0 == current_step else ('done' if loop.index0 < current_step else '') }}">
+      <span class="step-num">{{ loop.index }}</span><span class="step-name">{{ s }}</span>
+    </li>
+    {% endfor %}
+
+
+  </ol>
+
+  <form method="post" class="card form-card">
+    <h1>{% block step_title %}{% endblock %}</h1>
+    {% block step_intro %}{% endblock %}
+
+    {% block fields %}{% endblock %}
+
+    <div class="form-actions">
+      {% block back_link %}{% endblock %}
+      <button type="submit" class="btn btn-primary">{% block submit_label %}Continue{% endblock %}</button>
+    </div>
+  </form>
+
+</div>
+{% endblock %}

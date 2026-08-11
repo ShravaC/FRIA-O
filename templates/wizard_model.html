@@ -1,0 +1,32 @@
+{% extends "wizard_base.html" %}
+{% block step_title %}Which AI system are you deploying?{% endblock %}
+{% block step_intro %}
+<p class="muted">Select the AI model your service uses. Its model card metadata like documented
+fundamental rights risks, mitigations, and permitted uses will be used to pre-populate your FRIA.</p>
+{% endblock %}
+{% block fields %}
+<div class="option-list">
+  {% for m in models %}
+  <label class="option-card {{ 'checked' if selected == m.uri else '' }}">
+    <input type="radio" name="model_uri" value="{{ m.uri }}" {{ 'checked' if selected == m.uri else '' }} required>
+    <div class="option-card-body">
+
+
+      <div class="option-card-title">{{ m.label }} <span class="muted">&middot; {{ m.creator }}</span></div>
+      <div class="badge-row">
+        {% if m.hallucination_rate %}<span class="badge">Hallucination rate: {{ m.hallucination_rate }}</span>{% endif %}
+        {% if m.explainability_level %}<span class="badge">Explainability: {{ m.explainability_level }}</span>{% endif %}
+        <span class="badge">{{ m.risk_count }} documented risks</span>
+        {% if m.fria_readiness_level %}<span class="badge badge-accent">Model card FRIA readiness: {{ m.fria_readiness_level }}</span>{% endif %}
+      </div>
+    </div>
+  </label>
+  {% else %}
+  <p class="muted">No model cards are currently published in this system.</p>
+  {% endfor %}
+</div>
+
+{% endblock %}
+{% block back_link %}
+<a class="btn btn-text" href="{{ url_for('index') }}">Cancel</a>
+{% endblock %}

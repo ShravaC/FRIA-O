@@ -1,0 +1,72 @@
+{% extends "wizard_base.html" %}
+{% block step_title %}Deployment process{% endblock %}
+{% block fields %}
+<div class="field">
+  <label for="supports_decision">What decision, action, or output does the AI system support?</label>
+  <textarea id="supports_decision" name="supports_decision" rows="3" placeholder="e.g. The model drafts an eligibility recommendation from case file text; a caseworker makes the binding decision." required>{{ form.supports_decision or '' }}</textarea>
+  <p class="hint">Article 27(1)(a) EU AI Act: the FRIA must include a description of the deployer's processes in which the AI system will be used.</p>
+</div>
+
+<div class="field-row">
+  <div class="field">
+    <label for="deployment_start_date">Deployment start date</label>
+    <input type="date" id="deployment_start_date" name="deployment_start_date" value="{{ form.deployment_start_date or today }}" required>
+
+
+  </div>
+  <div class="field">
+    <label for="deployment_end_date">Deployment end date (if decided)</label>
+    <input type="date" id="deployment_end_date" name="deployment_end_date" value="{{ form.deployment_end_date or '' }}">
+    <p class="hint">Leave blank if the deployment has no planned end date.</p>
+  </div>
+</div>
+<p class="hint">Article 27(1)(b) EU AI Act: the FRIA must describe "the period of time within which... each high-risk AI system is intended to be used."</p>
+
+<div class="field">
+  <label for="deployment_frequency">How often is the system used?</label>
+
+  <select id="deployment_frequency" name="deployment_frequency" required>
+    <option value="" disabled {{ 'selected' if not form.deployment_frequency else '' }}>Select&hellip;</option>
+    {% for value, display in frequencies %}
+    <option value="{{ value }}" {{ 'selected' if form.deployment_frequency == value else '' }}>{{ display }}</option>
+    {% endfor %}
+  </select>
+  <p class="hint">Article 27(1)(b) EU AI Act also requires describing "the frequency with which" the system is used.</p>
+</div>
+
+<div class="field">
+  <label for="decision_stage">At what stage of the process does the AI system intervene?</label>
+  <select id="decision_stage" name="decision_stage" required>
+    <option value="" disabled {{ 'selected' if not form.decision_stage else '' }}>Select&hellip;</option>
+    {% for value, display in decision_stages %}
+    <option value="{{ value }}" {{ 'selected' if form.decision_stage == value else '' }}>{{ display }}</option>
+
+
+
+    {% endfor %}
+  </select>
+  <ul class="hint-list">
+    <li><strong>Triage / initial sorting</strong>- the AI sorts or prioritises cases before any substantive assessment takes place.</li>
+    <li><strong>Initial assessment</strong>- the AI produces a preliminary evaluation of the case, e.g. a risk score or an eligibility check.</li>
+    <li><strong>Recommendation to a human decision-maker</strong>- the AI suggests an outcome or action, which a human then reviews and decides on.</li>
+    <li><strong>Final decision (fully automated)</strong>- the AI's output is the decision itself, taking effect with no human review.</li>
+  </ul>
+  <p class="hint">Part of describing your process under Article 27(1)(a) EU AI Act, and informs where the human oversight measures required by Article 14 EU AI Act need to sit.</p>
+</div>
+
+
+
+<div class="field">
+  <label>Can the AI system's output directly trigger legal consequences for an individual (e.g. denial of benefits)?</label>
+  <div class="radio-row">
+    <label class="radio-pill"><input type="radio" name="can_trigger_legal_consequences" value="yes" {{ 'checked' if form.can_trigger_legal_consequences == 'yes' else '' }} required> Yes</label>
+    <label class="radio-pill"><input type="radio" name="can_trigger_legal_consequences" value="no" {{ 'checked' if form.can_trigger_legal_consequences == 'no' else '' }}> No</label>
+  </div>
+  <p class="hint">Article 22(1) GDPR restricts decisions "based solely on automated processing" that produce legal effects or similarly significantly affect someone; where that applies, Article 86 EU AI Act gives the affected person a right to an explanation.</p>
+</div>
+{% endblock %}
+{% block back_link %}
+
+
+<a class="btn btn-text" href="{{ url_for('wizard_legal') }}">Back</a>
+{% endblock %}

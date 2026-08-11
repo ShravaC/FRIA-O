@@ -1,0 +1,1923 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rdf:RDF
+  xmlns:vcard="http://www.w3.org/2006/vcard/ns#"
+  xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+  xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+  xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+  xmlns:fria="https://w3id.org/llm-fria#"
+  xmlns:dct="http://purl.org/dc/terms/"
+  xmlns:owl="http://www.w3.org/2002/07/owl#"
+  xmlns:dpv="https://w3id.org/dpv#"
+  xmlns:vann="http://purl.org/vocab/vann/"
+  xmlns:bibo="http://purl.org/ontology/bibo/"
+  xmlns:dcat="http://www.w3.org/ns/dcat#"
+>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#baselineLikelihood">
+    <rdfs:label xml:lang="en">baseline likelihood</rdfs:label>
+    <rdfs:comment xml:lang="en">The assessed risk's own dpv:hasLikelihood value, copied onto&#13;
+    the re-scoring for the same before/after convenience as&#13;
+    fria:baselineSeverity. Must equal the value of fria:assessesRisk's&#13;
+    dpv:hasLikelihood.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#DeploymentRiskAssessment"/>
+    <rdfs:range rdf:resource="https://w3id.org/dpv#Likelihood"/>
+    <rdfs:isDefinedBy>
+      <owl:Ontology rdf:about="https://w3id.org/llm-fria#">
+        <rdfs:label xml:lang="en">LLM Fundamental Rights Impact Assessment Ontology</rdfs:label>
+        <dct:title xml:lang="en">LLM Fundamental Rights Impact Assessment Ontology</dct:title>
+        <dct:description xml:lang="en">An ontology for representing the fundamental rights risks of&#13;
+    Large Language Models (LLMs) in Annex III high-risk public sector contexts under&#13;
+    the EU AI Act, designed to support Fundamental Rights Impact Assessments (FRIA)&#13;
+    as required by Article 27 of Regulation (EU) 2024/1689.</dct:description>
+        <dct:creator xml:lang="en">Shravani Chougule</dct:creator>
+        <dct:contributor xml:lang="en">David Lewis</dct:contributor>
+        <dct:publisher xml:lang="en">Trinity College Dublin</dct:publisher>
+        <dct:source rdf:resource="http://data.europa.eu/eli/reg/2024/1689/oj"/>
+        <bibo:status xml:lang="en">stable</bibo:status>
+        <dct:created rdf:datatype="http://www.w3.org/2001/XMLSchema#date">2026-01-01</dct:created>
+        <dct:issued rdf:datatype="http://www.w3.org/2001/XMLSchema#date">2026-06-01</dct:issued>
+        <dct:modified rdf:datatype="http://www.w3.org/2001/XMLSchema#date">2026-06-01</dct:modified>
+        <owl:versionInfo>1.0.0</owl:versionInfo>
+        <owl:versionIRI rdf:resource="https://w3id.org/llm-fria/1.0.0"/>
+        <owl:imports rdf:resource="https://w3id.org/dpv"/>
+        <owl:imports rdf:resource="https://w3id.org/dpv/risk"/>
+        <owl:imports rdf:resource="https://w3id.org/dpv/tech/ai"/>
+        <owl:imports rdf:resource="https://w3id.org/dpv/legal/eu/rights"/>
+        <owl:imports rdf:resource="https://w3id.org/dpv/legal/eu/aiact"/>
+        <owl:imports rdf:resource="https://w3id.org/airo"/>
+        <owl:imports rdf:resource="http://www.w3.org/ns/dcat#"/>
+        <owl:imports rdf:resource="http://www.w3.org/2006/vcard/ns#"/>
+        <dct:identifier>https://w3id.org/llm-fria#</dct:identifier>
+        <dct:license rdf:resource="https://creativecommons.org/licenses/by/4.0/"/>
+        <dct:bibliographicCitation xml:lang="en">Chougule, S., Lewis, D. (2026). LLM Fundamental&#13;
+    Rights Impact Assessment Ontology (FRIA-O), v1.0.0. Trinity College Dublin.</dct:bibliographicCitation>
+        <vann:preferredNamespacePrefix>fria</vann:preferredNamespacePrefix>
+        <vann:preferredNamespaceUri>https://w3id.org/llm-fria#</vann:preferredNamespaceUri>
+        <dcat:keyword xml:lang="en">EU AI Act</dcat:keyword>
+        <dcat:keyword xml:lang="en">Fundamental Rights Impact Assessment</dcat:keyword>
+        <dcat:keyword xml:lang="en">Large Language Models</dcat:keyword>
+        <dcat:keyword xml:lang="en">General Purpose AI</dcat:keyword>
+        <dcat:keyword xml:lang="en">Annex III</dcat:keyword>
+        <dcat:contactPoint>
+          <vcard:Individual rdf:nodeID="n7c7389ab988f42c7ad9608b5192019b2b1">
+            <vcard:fn>Shravani Chougule</vcard:fn>
+            <vcard:hasEmail rdf:resource="mailto:chouguls@tcd.ie"/>
+          </vcard:Individual>
+        </dcat:contactPoint>
+        <rdfs:comment xml:lang="en">This ontology extends DPV, MLDCAT-AP, and the EU AI Act&#13;
+    vocabulary to provide the missing fundamental rights risk layer in GPAI&#13;
+    model cards. It is the first vocabulary specifically designed to bridge the&#13;
+    gap between GPAI model card documentation and Article 27 FRIA requirements.</rdfs:comment>
+      </owl:Ontology>
+    </rdfs:isDefinedBy>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#RAGAdaptation">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AdaptationTypeScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#AdaptationTypeScheme"/>
+    <rdfs:label xml:lang="en">Retrieval-Augmented Generation</rdfs:label>
+    <rdfs:comment xml:lang="en">The model is grounded against a retrieval source at inference time.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#impactDirectness">
+    <rdfs:label xml:lang="en">impact directness</rdfs:label>
+    <rdfs:comment xml:lang="en">Whether the fundamental rights impact is direct (the AI output&#13;
+    itself causes the harm) or indirect (harm arises through an intermediate step).&#13;
+    Range is the fria:ImpactDirectnessScheme concept scheme (Section 7):&#13;
+    fria:DirectImpact, fria:IndirectImpact.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#FundamentalRightsRisk"/>
+    <rdfs:range rdf:resource="https://w3id.org/llm-fria#ImpactDirectnessScheme"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <fria:SeverityEscalationRule rdf:about="https://example.org/modelcards/Rule_NoHumanOversight">
+    <rdfs:label xml:lang="en">No/Weak Human Oversight Likelihood Escalation</rdfs:label>
+    <fria:appliesToRiskType rdf:resource="https://w3id.org/llm-fria#HallucinationRisk"/>
+    <fria:appliesToRiskType rdf:resource="https://w3id.org/llm-fria#AutomationBiasRisk"/>
+    <fria:appliesToRiskType rdf:resource="https://w3id.org/llm-fria#FalseAuthorityRisk"/>
+    <fria:triggerCondition rdf:resource="https://w3id.org/llm-fria#NoHumanOversightTrigger"/>
+    <fria:escalationTarget rdf:resource="https://w3id.org/llm-fria#LikelihoodTarget"/>
+    <fria:escalationLevels rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</fria:escalationLevels>
+    <fria:ruleJustification xml:lang="en">Article 14 EU AI Act's human oversight obligation exists&#13;
+    precisely to catch hallucinated, automation-biased, or falsely authoritative&#13;
+    outputs before they reach an affected person - without effective human-in-the-loop&#13;
+    review, these risks are more likely to actually occur, not just more severe if they&#13;
+    do.</fria:ruleJustification>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </fria:SeverityEscalationRule>
+  <owl:DatatypeProperty rdf:about="https://w3id.org/llm-fria#hasProxyVariables">
+    <rdfs:label xml:lang="en">proxy variables present</rdfs:label>
+    <rdfs:comment xml:lang="en">Whether the training data contains variables that correlate &#13;
+    with protected characteristics even when those characteristics are not &#13;
+    explicitly used. Answers FRIA question 31. This field does not exist in &#13;
+    any current model card standard.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#LargeLanguageModel"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#AppealMechanism">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/dpv#RiskMitigationMeasure"/>
+    <rdfs:label xml:lang="en">Complaint and Appeal Mechanism</rdfs:label>
+    <rdfs:comment xml:lang="en">A documented procedure enabling affected persons to challenge &#13;
+    AI-assisted decisions, as required by Article 27(f) of the EU AI Act. &#13;
+    Supports the right to an effective remedy under Article 47 of the EU Charter.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#appliesToRiskType">
+    <rdfs:label xml:lang="en">applies to risk type</rdfs:label>
+    <rdfs:comment xml:lang="en">Links a fria:SeverityEscalationRule to a risk class it&#13;
+    applies to (e.g. fria:BiasRisk). A rule can name more than one risk type;&#13;
+    it fires for any of a deployment's risks whose rdf:type matches one of&#13;
+    them.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#SeverityEscalationRule"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#deploymentAdaptationType">
+    <rdfs:label xml:lang="en">deployment adaptation type</rdfs:label>
+    <rdfs:comment xml:lang="en">How the upstream LLM has been adapted for this specific deployment.&#13;
+    Range is the fria:AdaptationTypeScheme concept scheme (Section 7):&#13;
+    fria:OffTheShelfAdaptation, fria:FineTunedAdaptation, fria:PromptEngineeredAdaptation,&#13;
+    fria:RAGAdaptation, fria:HybridAdaptation. The adaptation type directly affects which&#13;
+    risks are amplified or attenuated. Answers CQ-A4.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#HighRiskAIDeployment"/>
+    <rdfs:range rdf:resource="https://w3id.org/llm-fria#AdaptationTypeScheme"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:DatatypeProperty rdf:about="https://w3id.org/llm-fria#escalationLevels">
+    <rdfs:label xml:lang="en">escalation levels</rdfs:label>
+    <rdfs:comment xml:lang="en">How many steps up DPV's 7-level risk:Severity or&#13;
+    risk:Likelihood scale (Section: External Term Type Declarations) this rule&#13;
+    moves the baseline value when it fires, e.g. 1 moves risk:HighSeverity to&#13;
+    risk:VeryHighSeverity.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#SeverityEscalationRule"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#Women">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <rdfs:label xml:lang="en">Women</rdfs:label>
+    <rdfs:comment xml:lang="en">Affected as a group where a risk's evidence base specifically documents a gendered disparity.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#hasModelCard">
+    <rdfs:label xml:lang="en">has model card</rdfs:label>
+    <rdfs:comment xml:lang="en">Links an LLM to its GPAI model card documentation.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#LargeLanguageModel"/>
+    <rdfs:range rdf:resource="https://w3id.org/llm-fria#GPAIModelCard"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:DatatypeProperty rdf:about="https://w3id.org/llm-fria#hasIndividualExplanationMechanism">
+    <rdfs:label xml:lang="en">has individual explanation mechanism</rdfs:label>
+    <rdfs:comment xml:lang="en">Boolean flag indicating whether affected individuals receive an&#13;
+    intelligible, personalised explanation of how the AI system contributed to a&#13;
+    specific decision affecting them. Required by Article 86 of the EU AI Act (the&#13;
+    right of an affected person to a clear and meaningful explanation of the AI&#13;
+    system's role and the main elements of a decision that produces legal effects or&#13;
+    similarly significantly affects them) and Article 41 of the EU Charter (right to&#13;
+    reasoned administrative decisions) (corrected 2026-07-16 from an earlier, imprecise&#13;
+    reference to Article 13, which governs provider-to-deployer transparency, not an&#13;
+    affected person's right to an explanation). Answers CQ-G2.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#HighRiskAIDeployment"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://w3id.org/llm-fria#isPublicAuthorityDeployer">
+    <rdfs:label xml:lang="en">is public authority deployer</rdfs:label>
+    <rdfs:comment xml:lang="en">Boolean flag indicating whether the deployer is a public authority&#13;
+    or is acting on behalf of one within the meaning of EU administrative law. This is&#13;
+    legally decisive: Article 27 requires a FRIA only when the deployer is a public&#13;
+    authority or acting on its behalf. A private entity deploying the same system has&#13;
+    different obligations. Answers CQ-A2.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#HighRiskAIDeployment"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#PromptInjectionRisk">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#LLMSpecificFundamentalRightsRisk"/>
+    <rdfs:label xml:lang="en">Prompt Injection and Adversarial Manipulation Risk</rdfs:label>
+    <rdfs:comment xml:lang="en">Malicious actors can embed hidden instructions within &#13;
+    user-submitted content, application forms, translated documents, CVs, causing the LLM to override its safety constraints and behave in unintended ways.&#13;
+    This is particularly dangerous in public sector systems where the LLM processes &#13;
+    documents submitted by members of the public.</rdfs:comment>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#LLMSpecificFundamentalRightsRisk"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <dpv:Likelihood rdf:about="https://w3id.org/dpv/risk#LowLikelihood">
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.25</rdf:value>
+  </dpv:Likelihood>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#TrainingDataPrivacyRisk">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#LLMSpecificFundamentalRightsRisk"/>
+    <rdfs:label xml:lang="en">Training Data Privacy Leakage Risk</rdfs:label>
+    <rdfs:comment xml:lang="en">The LLM may memorise and reproduce specific personal information &#13;
+    present in its training data, including names, addresses, medical details, or &#13;
+    legal case information. Unlike a database record, training data cannot be deleted &#13;
+    from model parameters without full retraining, making the right to erasure under &#13;
+    GDPR practically unenforceable for information encoded in LLM weights.</rdfs:comment>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#LLMSpecificFundamentalRightsRisk"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#PersonsWithCognitiveDisabilities">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <rdfs:label xml:lang="en">Persons with Cognitive Disabilities</rdfs:label>
+    <rdfs:comment xml:lang="en">The subset of fria:PersonsWithDisabilities whose impairment specifically affects understanding, reasoning, or communication.</rdfs:comment>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#PersonsWithDisabilities"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#PersonsInUnderrepresentedJurisdictions">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <rdfs:label xml:lang="en">Persons in Under-Represented Jurisdictions</rdfs:label>
+    <rdfs:comment xml:lang="en">Persons subject to a legal system, language, or country-of-origin&#13;
+    context that is under-represented in the LLM's training data, making it more&#13;
+    likely to apply generic patterns where precise local rules apply.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <dpv:Severity rdf:about="https://w3id.org/dpv/risk#ModerateSeverity">
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.5</rdf:value>
+  </dpv:Severity>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#PersonsSeekingLegalInformation">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <rdfs:label xml:lang="en">Persons Seeking Legal Information from LLM Systems</rdfs:label>
+    <rdfs:comment xml:lang="en">People using an LLM directly to understand their legal rights or options, rather than being assessed by one.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <dpv:Severity rdf:about="https://w3id.org/dpv/risk#HighSeverity">
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.75</rdf:value>
+  </dpv:Severity>
+  <owl:DatatypeProperty rdf:about="https://w3id.org/llm-fria#hasAppealMechanism">
+    <rdfs:label xml:lang="en">has appeal mechanism</rdfs:label>
+    <rdfs:comment xml:lang="en">Boolean flag indicating whether a formal appeal or complaint&#13;
+    procedure is implemented and accessible to affected persons. Required by&#13;
+    Article 27(f) EU AI Act and Article 47 EU Charter. Answers CQ-G1.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#HighRiskAIDeployment"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://w3id.org/llm-fria#supportsDecision">
+    <rdfs:label xml:lang="en">supports decision</rdfs:label>
+    <rdfs:comment xml:lang="en">A plain-language description of the specific administrative decision,&#13;
+    action, or output that the AI system supports or automates in this deployment.&#13;
+    Answers CQ-B1.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#HighRiskAIDeployment"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:DatatypeProperty>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#effectiveSeverity">
+    <rdfs:label xml:lang="en">effective severity</rdfs:label>
+    <rdfs:comment xml:lang="en">The deployment-specific severity for this risk in this&#13;
+    deployment's actual context, after applying any fria:SeverityEscalationRule&#13;
+    that fires for it. May be higher, equal to, or lower than&#13;
+    fria:baselineSeverity (see fria:DeploymentRiskAssessment's comment).&#13;
+    Together with fria:severityAdjustmentReason, answers CQ-E2.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#DeploymentRiskAssessment"/>
+    <rdfs:range rdf:resource="https://w3id.org/dpv#Severity"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#IndirectImpact">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#ImpactDirectnessScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#ImpactDirectnessScheme"/>
+    <rdfs:label xml:lang="en">Indirect</rdfs:label>
+    <rdfs:comment xml:lang="en">The harm arises through an intermediate step, not the AI output alone.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#hasRiskReversibility">
+    <rdfs:label xml:lang="en">risk reversibility</rdfs:label>
+    <rdfs:comment xml:lang="en">Whether the harm caused by this risk can be undone after&#13;
+    materialisation. Range is the fria:RiskReversibilityLevel concept scheme (Section 7):&#13;
+    fria:Reversible, fria:PartiallyReversible, fria:Irreversible. Irreversible harms&#13;
+    require heightened safeguards. Answers CQ-D5 (FRIA wizard question 39).</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#FundamentalRightsRisk"/>
+    <rdfs:range rdf:resource="https://w3id.org/llm-fria#RiskReversibilityLevel"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#ContextualBlindnessRisk">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#LLMSpecificFundamentalRightsRisk"/>
+    <rdfs:label xml:lang="en">Contextual Blindness and Generalisation Risk</rdfs:label>
+    <rdfs:comment xml:lang="en">LLMs trained on general internet data lack knowledge of &#13;
+    jurisdiction-specific legislation, local institutional policies, and &#13;
+    domain-specific administrative procedures. When deployed in specific national &#13;
+    or institutional contexts without proper grounding, they apply general patterns &#13;
+    where precise local rules apply, producing outputs that are plausible in &#13;
+    appearance but incorrect in fact.</rdfs:comment>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#LLMSpecificFundamentalRightsRisk"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/dpv/legal/eu/aiact#HighRiskAISystem-AnnexIII-7-b">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AnnexIII_Asylum"/>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#impactDuration">
+    <rdfs:label xml:lang="en">impact duration</rdfs:label>
+    <rdfs:comment xml:lang="en">How long the fundamental rights harm is expected to persist.&#13;
+    Range is the fria:ImpactDurationLevel concept scheme (Section 7):&#13;
+    fria:MomentaryDuration, fria:ShortTermDuration, fria:MediumTermDuration,&#13;
+    fria:LongTermDuration, fria:PermanentDuration. Answers CQ-D7.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#FundamentalRightsRisk"/>
+    <rdfs:range rdf:resource="https://w3id.org/llm-fria#ImpactDurationLevel"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:DatatypeProperty rdf:about="https://w3id.org/llm-fria#hasSystemicEffectMonitoring">
+    <rdfs:label xml:lang="en">has systemic effect monitoring</rdfs:label>
+    <rdfs:comment xml:lang="en">Boolean flag indicating whether the deployment includes ongoing&#13;
+    monitoring across the full affected population to detect cumulative discrimination&#13;
+    patterns. Requires demographic disaggregation of outcomes and periodic independent&#13;
+    review. Answers CQ-G5.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#HighRiskAIDeployment"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:DatatypeProperty>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#baselineSeverity">
+    <rdfs:label xml:lang="en">baseline severity</rdfs:label>
+    <rdfs:comment xml:lang="en">The assessed risk's own dpv:hasSeverity value, copied onto the&#13;
+    re-scoring for convenience so a single fria:DeploymentRiskAssessment individual&#13;
+    shows the before/after comparison without a separate lookup on the risk&#13;
+    itself. Must equal the value of fria:assessesRisk's dpv:hasSeverity.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#DeploymentRiskAssessment"/>
+    <rdfs:range rdf:resource="https://w3id.org/dpv#Severity"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#effectiveLikelihood">
+    <rdfs:label xml:lang="en">effective likelihood</rdfs:label>
+    <rdfs:comment xml:lang="en">The deployment-specific likelihood for this risk in this&#13;
+    deployment's actual context, after applying any fria:SeverityEscalationRule&#13;
+    that fires for it. May be higher, equal to, or lower than&#13;
+    fria:baselineLikelihood. The likelihood-side counterpart of&#13;
+    fria:effectiveSeverity; together with fria:severityAdjustmentReason,&#13;
+    also answers CQ-E2.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#DeploymentRiskAssessment"/>
+    <rdfs:range rdf:resource="https://w3id.org/dpv#Likelihood"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#AsylumApplicants">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <rdfs:label xml:lang="en">Asylum Applicants</rdfs:label>
+    <rdfs:comment xml:lang="en">People who have made a formal claim for international protection and are awaiting a decision.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="https://w3id.org/llm-fria#hasFRIAReadinessLevel">
+    <rdfs:label xml:lang="en">FRIA readiness level</rdfs:label>
+    <rdfs:comment xml:lang="en">An assessment of how complete this model card is with respect &#13;
+    to the information required for an Article 27 FRIA. Accepted values: &#13;
+    'none', 'minimal', 'partial', 'substantial', 'complete'.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#GPAIModelCard"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#OffTheShelfAdaptation">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AdaptationTypeScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#AdaptationTypeScheme"/>
+    <rdfs:label xml:lang="en">Off-the-Shelf</rdfs:label>
+    <rdfs:comment xml:lang="en">No adaptation - the model is used as released by the provider.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#relevantForAnnexIII">
+    <rdfs:label xml:lang="en">relevant for Annex III category</rdfs:label>
+    <rdfs:comment xml:lang="en">Links a fundamental rights risk to the specific Annex III &#13;
+    high-risk categories where that risk is most relevant. Supports the deployer &#13;
+    in filtering risks to those applicable to their specific context.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#FundamentalRightsRisk"/>
+    <rdfs:range rdf:resource="https://w3id.org/llm-fria#AnnexIIICategory"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <fria:SeverityEscalationRule rdf:about="https://example.org/modelcards/Rule_NoAlternativeChannel">
+    <rdfs:label xml:lang="en">No Non-AI Alternative Severity Escalation</rdfs:label>
+    <fria:appliesToRiskType rdf:resource="https://w3id.org/llm-fria#DigitalExclusionRisk"/>
+    <fria:triggerCondition rdf:resource="https://w3id.org/llm-fria#NoAlternativeChannelTrigger"/>
+    <fria:escalationTarget rdf:resource="https://w3id.org/llm-fria#SeverityTarget"/>
+    <fria:escalationLevels rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</fria:escalationLevels>
+    <fria:ruleJustification xml:lang="en">Same non-discrimination/digital-inclusion reasoning already&#13;
+    used for fria:DigitalExclusionRisk itself: absence of a non-AI pathway is what&#13;
+    turns unequal access into an actual barrier, so this risk is more severe when no&#13;
+    such alternative exists.</fria:ruleJustification>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </fria:SeverityEscalationRule>
+  <owl:DatatypeProperty rdf:about="https://w3id.org/llm-fria#severityAdjustmentReason">
+    <rdfs:label xml:lang="en">severity adjustment reason</rdfs:label>
+    <rdfs:comment xml:lang="en">A one-line, human-readable explanation of why this&#13;
+    deployment's effective severity/likelihood differs from the baseline (e.g.&#13;
+    which rule fired and why). Required whenever fria:effectiveSeverity differs&#13;
+    from fria:baselineSeverity, or fria:effectiveLikelihood differs from&#13;
+    fria:baselineLikelihood - see fria-validation-shapes.ttl. Together with&#13;
+    fria:effectiveSeverity, answers CQ-E2.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#DeploymentRiskAssessment"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#HybridAdaptation">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AdaptationTypeScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#AdaptationTypeScheme"/>
+    <rdfs:label xml:lang="en">Hybrid</rdfs:label>
+    <rdfs:comment xml:lang="en">Multiple adaptation methods are combined (e.g. fine-tuning plus RAG).</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="https://w3id.org/llm-fria#deploymentStartDate">
+    <rdfs:label xml:lang="en">deployment start date</rdfs:label>
+    <rdfs:comment xml:lang="en">The date on which this specific AI deployment began or is planned to begin. Answers CQ-B2.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#HighRiskAIDeployment"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#date"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#TrainingDataSubjects">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/dpv#DataSubject"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <rdfs:label xml:lang="en">Training Data Subjects</rdfs:label>
+    <rdfs:comment xml:lang="en">Any individual whose personal data appeared in the LLM's training&#13;
+    corpus. Unlike the other members of this scheme, this category is genuinely a&#13;
+    dpv:DataSubject as well as an airo:AISubject: the harm here (Training Data Privacy&#13;
+    Leakage Risk) turns specifically on that person's personal data having been&#13;
+    processed during training, which is exactly what DPV's DataSubject class picks&#13;
+    out - not merely on being subject to an AI-assisted decision.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#deploymentFrequency">
+    <rdfs:label xml:lang="en">deployment frequency</rdfs:label>
+    <rdfs:comment xml:lang="en">How frequently the AI system is invoked in this deployment.&#13;
+    Range is the fria:DeploymentFrequencyLevel concept scheme (Section 7):&#13;
+    fria:PerCaseDecisionFrequency, fria:DailyFrequency, fria:BatchWeeklyFrequency,&#13;
+    fria:ContinuousFrequency. Answers CQ-B2.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#HighRiskAIDeployment"/>
+    <rdfs:range rdf:resource="https://w3id.org/llm-fria#DeploymentFrequencyLevel"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:DatatypeProperty rdf:about="https://w3id.org/llm-fria#hasEvidenceSource">
+    <rdfs:label xml:lang="en">evidence source</rdfs:label>
+    <rdfs:comment xml:lang="en">A URI or citation for the academic, regulatory, or empirical &#13;
+    source that documents this risk. Ensures every risk in the model card is &#13;
+    grounded in verifiable evidence rather than asserted without foundation.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#FundamentalRightsRisk"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#anyURI"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:DatatypeProperty>
+  <fria:SeverityEscalationRule rdf:about="https://example.org/modelcards/Rule_ChildrenInvolved">
+    <rdfs:label xml:lang="en">Children Involved Severity Escalation</rdfs:label>
+    <fria:appliesToRiskType rdf:resource="https://w3id.org/llm-fria#BiasRisk"/>
+    <fria:appliesToRiskType rdf:resource="https://w3id.org/llm-fria#AutomationBiasRisk"/>
+    <fria:appliesToRiskType rdf:resource="https://w3id.org/llm-fria#DigitalExclusionRisk"/>
+    <fria:appliesToRiskType rdf:resource="https://w3id.org/llm-fria#ProfilingRisk"/>
+    <fria:triggerCondition rdf:resource="https://w3id.org/llm-fria#ChildrenInvolvedTrigger"/>
+    <fria:escalationTarget rdf:resource="https://w3id.org/llm-fria#SeverityTarget"/>
+    <fria:escalationLevels rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</fria:escalationLevels>
+    <fria:ruleJustification xml:lang="en">Article 27's emphasis on vulnerable groups and Article 8&#13;
+    EU Charter / Article 8 GDPR's heightened treatment of children's data mean the&#13;
+    same bias, automation-bias, digital-exclusion, or profiling risk is more severe&#13;
+    when children are among those affected.</fria:ruleJustification>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </fria:SeverityEscalationRule>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#ElderlyPersons">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <rdfs:label xml:lang="en">Elderly Persons</rdfs:label>
+    <rdfs:comment xml:lang="en">Older persons, particularly where a deployment assumes a level of digital literacy or device access that can't be taken for granted across this group.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#FineTunedAdaptation">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AdaptationTypeScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#AdaptationTypeScheme"/>
+    <rdfs:label xml:lang="en">Fine-Tuned</rdfs:label>
+    <rdfs:comment xml:lang="en">The model has been fine-tuned on domain-specific data.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#hasFundamentalRightsRisk">
+    <rdfs:subPropertyOf>
+      <owl:ObjectProperty rdf:about="https://w3id.org/dpv#hasRisk"/>
+    </rdfs:subPropertyOf>
+    <rdfs:label xml:lang="en">has fundamental rights risk</rdfs:label>
+    <rdfs:comment xml:lang="en">Links a Large Language Model or AI system to a documented&#13;
+    fundamental rights risk. This is the primary new property added by this&#13;
+    ontology to GPAI model card metadata. Declared as a sub-property of DPV's own&#13;
+    generic dpv:hasRisk relation (rather than a standalone property) so that any&#13;
+    tool or reasoner that already understands dpv:hasRisk recognises this as a&#13;
+    risk link, while the domain/range here keep it specific to LLMs and&#13;
+    fundamental rights risks. Answers CQ-D1.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#LargeLanguageModel"/>
+    <rdfs:range rdf:resource="https://w3id.org/llm-fria#FundamentalRightsRisk"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#fallsUnderAnnexIII">
+    <rdfs:label xml:lang="en">falls under Annex III category</rdfs:label>
+    <rdfs:comment xml:lang="en">Links a high-risk deployment to its applicable Annex III category. Answers CQ-A3.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#HighRiskAIDeployment"/>
+    <rdfs:range rdf:resource="https://w3id.org/llm-fria#AnnexIIICategory"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="https://w3id.org/dpv/legal/eu/aiact#HighRiskAISystem-AnnexIII-3-d">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AnnexIII_Education"/>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="https://w3id.org/llm-fria#hasAIDisclosureToAffectedPersons">
+    <rdfs:label xml:lang="en">has AI disclosure to affected persons</rdfs:label>
+    <rdfs:comment xml:lang="en">Boolean flag indicating whether affected individuals are informed&#13;
+    that an AI system contributed to the outcome affecting them. Required by Article&#13;
+    26(11) of the EU AI Act: deployers of Annex III high-risk AI systems that make or&#13;
+    assist in making decisions related to natural persons must inform those persons&#13;
+    that they are subject to the use of the system (corrected 2026-07-16 from an&#13;
+    earlier, imprecise reference to Article 13, which governs provider-to-deployer&#13;
+    transparency, not deployer-to-affected-person disclosure).</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#HighRiskAIDeployment"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="https://w3id.org/dpv/legal/eu/aiact#HighRiskAISystem-AnnexIII-4-a">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AnnexIII_Employment"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#PeopleWithLowFormalEducation">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <rdfs:label xml:lang="en">People with Low Formal Education</rdfs:label>
+    <rdfs:comment xml:lang="en">People without the formal education a system's explanations or appeal procedures may implicitly assume.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#hasResponsibleContact">
+    <rdfs:label xml:lang="en">has responsible contact</rdfs:label>
+    <rdfs:comment xml:lang="en">The named individual accountable for this specific deployment (e.g.&#13;
+    the system owner), modelled as a vcard:Individual for consistency with this&#13;
+    ontology's own dcat:contactPoint metadata (see the ontology header). This is&#13;
+    distinct from that header's contact point, which identifies the maintainer of&#13;
+    this vocabulary, not the owner of any particular deployment. Answers CQ-G3.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#HighRiskAIDeployment"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2006/vcard/ns#Individual"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="https://w3id.org/dpv/legal/eu/aiact#HighRiskAISystem-AnnexIII-7-a">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AnnexIII_Asylum"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#ReligiousMinorities">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <rdfs:label xml:lang="en">Religious Minorities</rdfs:label>
+    <rdfs:comment xml:lang="en">Religious groups that are a numerical minority within the deployment's jurisdiction.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#hasMitigationMeasure">
+    <rdfs:subPropertyOf>
+      <owl:ObjectProperty rdf:about="https://w3id.org/dpv#isMitigatedByMeasure"/>
+    </rdfs:subPropertyOf>
+    <rdfs:label xml:lang="en">has mitigation measure</rdfs:label>
+    <rdfs:comment xml:lang="en">Links a documented fundamental rights risk to the specific&#13;
+    mitigation measure(s) (Section 4) that address it. This is the property that&#13;
+    provides risk-to-mitigation traceability for an Article 27(f) FRIA - i.e. it&#13;
+    is what lets a reader or query answer "which mitigation fixes which risk",&#13;
+    rather than leaving risks and mitigations as two disconnected lists. Declared&#13;
+    as a sub-property of DPV's own dpv:isMitigatedByMeasure relation (domain&#13;
+    dpv:Risk, range dpv:RiskMitigationMeasure) rather than inventing a parallel&#13;
+    mechanism, with its domain narrowed to fria:FundamentalRightsRisk for use&#13;
+    within this vocabulary. A risk may have zero, one, or several mitigation&#13;
+    measures; a single measure may also mitigate several risks. Answers CQ-F1.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#FundamentalRightsRisk"/>
+    <rdfs:range rdf:resource="https://w3id.org/dpv#RiskMitigationMeasure"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#affectsRight">
+    <rdfs:label xml:lang="en">affects fundamental right</rdfs:label>
+    <rdfs:comment xml:lang="en">Links a specific fundamental rights risk to the EU Charter&#13;
+    right(s) it threatens. Uses URIs from the W3C/DPV EU Rights vocabulary&#13;
+    (https://w3c.github.io/dpv/2.2/legal/eu/rights/). Answers CQ-D2.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#FundamentalRightsRisk"/>
+    <rdfs:range rdf:resource="https://w3id.org/dpv/legal/eu/rights#EUFundamentalRight"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <dpv:Severity rdf:about="https://w3id.org/dpv/risk#VeryHighSeverity">
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.9</rdf:value>
+  </dpv:Severity>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#Migrants">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <rdfs:label xml:lang="en">Migrants</rdfs:label>
+    <rdfs:comment xml:lang="en">People who have moved to live in a country other than their country of origin.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#hasExplainabilityLevel">
+    <rdfs:label xml:lang="en">explainability level</rdfs:label>
+    <rdfs:comment xml:lang="en">An honest assessment of whether and to what degree this LLM&#13;
+    can explain its reasoning. Most LLMs have level fria:NoExplainability, they&#13;
+    cannot provide genuine explanations. Range is the fria:ExplainabilityLevelScheme&#13;
+    concept scheme (Section 7): fria:NoExplainability, fria:LimitedExplainability,&#13;
+    fria:PartialExplainability, fria:FullExplainability. Relevant to Article 41 CFR&#13;
+    right to reasoned decisions.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#LargeLanguageModel"/>
+    <rdfs:range rdf:resource="https://w3id.org/llm-fria#ExplainabilityLevelScheme"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#UnaccompaniedMinors">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <rdfs:label xml:lang="en">Unaccompanied Minors</rdfs:label>
+    <rdfs:comment xml:lang="en">Children seeking asylum or migrating without a parent or responsible adult - a category the Asylum Procedures Directive gives specific procedural protection.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#NonNativeSpeakers">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <rdfs:label xml:lang="en">Non-Native Speakers of the Interface Language</rdfs:label>
+    <rdfs:comment xml:lang="en">People whose first language is not the language the AI system's interface or outputs are provided in.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="https://w3id.org/llm-fria#hasCumulativeRisk">
+    <rdfs:label xml:lang="en">cumulative or systemic risk</rdfs:label>
+    <rdfs:comment xml:lang="en">Whether this risk can combine with other risks to produce&#13;
+    larger systemic harm not apparent from examining each risk individually.&#13;
+    Answers CQ-D8 (FRIA wizard question 65). Relevant to HUDERIA governance assessment.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#FundamentalRightsRisk"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#BiasAuditing">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/dpv#RiskMitigationMeasure"/>
+    <rdfs:label xml:lang="en">Bias Auditing</rdfs:label>
+    <rdfs:comment xml:lang="en">Regular systematic testing of LLM outputs across demographic &#13;
+    groups to detect disparate impact. Includes pre-deployment bias evaluation and &#13;
+    ongoing post-deployment monitoring with demographic disaggregation of outcomes.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="https://w3id.org/llm-fria#childrenInvolved">
+    <rdfs:label xml:lang="en">children involved</rdfs:label>
+    <rdfs:comment xml:lang="en">Boolean flag indicating whether decisions produced by this deployment&#13;
+    affect minors. Children are specially protected under Article 24 of the EU Charter.&#13;
+    Answers CQ-C3.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#HighRiskAIDeployment"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:DatatypeProperty>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#hasHallucinationRate">
+    <rdfs:label xml:lang="en">hallucination rate</rdfs:label>
+    <rdfs:comment xml:lang="en">A documented assessment of how frequently this LLM generates&#13;
+    false information in general use. Range is the fria:HallucinationRateLevel concept&#13;
+    scheme (Section 7): fria:LowHallucinationRate, fria:MediumHallucinationRate,&#13;
+    fria:HighHallucinationRate, fria:VeryHighHallucinationRate. This field does not&#13;
+    currently exist in any model card standard and is a key new contribution of this&#13;
+    ontology.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#LargeLanguageModel"/>
+    <rdfs:range rdf:resource="https://w3id.org/llm-fria#HallucinationRateLevel"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#LLMDocumentSubmitters">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <rdfs:label xml:lang="en">Persons Whose Submitted Documents Are Processed by the LLM</rdfs:label>
+    <rdfs:comment xml:lang="en">People whose documents - forms, evidence, correspondence - are read and processed by the LLM as part of a case.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#hasOverconfidenceTendency">
+    <rdfs:label xml:lang="en">overconfidence tendency</rdfs:label>
+    <rdfs:comment xml:lang="en">Whether this LLM tends to express false certainty, producing&#13;
+    wrong answers in confident, authoritative language without flagging uncertainty.&#13;
+    Relevant to the False Authority Risk. Range is the fria:OverconfidenceTendencyLevel&#13;
+    concept scheme (Section 7): fria:LowOverconfidence, fria:MediumOverconfidence,&#13;
+    fria:HighOverconfidence, fria:VeryHighOverconfidence.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#LargeLanguageModel"/>
+    <rdfs:range rdf:resource="https://w3id.org/llm-fria#OverconfidenceTendencyLevel"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#impactScale">
+    <rdfs:label xml:lang="en">impact scale</rdfs:label>
+    <rdfs:comment xml:lang="en">Estimated number of individuals affected if this risk materialises.&#13;
+    Range is the fria:ImpactScaleLevel concept scheme (Section 7): fria:IndividualScale,&#13;
+    fria:SmallGroupScale (under 100), fria:LargeGroupScale (100-10000),&#13;
+    fria:PopulationScale (over 10000). Answers CQ-D7.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#FundamentalRightsRisk"/>
+    <rdfs:range rdf:resource="https://w3id.org/llm-fria#ImpactScaleLevel"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:DatatypeProperty rdf:about="https://w3id.org/llm-fria#hasTrainingDataSource">
+    <rdfs:label xml:lang="en">has training data source</rdfs:label>
+    <rdfs:comment xml:lang="en">A reference to the sources or datasets used in the LLM training&#13;
+    corpus as documented in the GPAI model card. Required for jurisdiction-specific&#13;
+    risk assessment and copyright compliance verification.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#LargeLanguageModel"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:DatatypeProperty>
+  <dpv:Likelihood rdf:about="https://w3id.org/dpv/risk#ExtremelyHighLikelihood">
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.99</rdf:value>
+  </dpv:Likelihood>
+  <owl:Class rdf:about="https://w3id.org/dpv/legal/eu/aiact#HighRiskAISystem-AnnexIII-6-b">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AnnexIII_LawEnforcement"/>
+  </owl:Class>
+  <dpv:Severity rdf:about="https://w3id.org/dpv/risk#ExtremelyLowSeverity">
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.01</rdf:value>
+  </dpv:Severity>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#hasRiskAssessment">
+    <rdfs:label xml:lang="en">has risk assessment</rdfs:label>
+    <rdfs:comment xml:lang="en">Links a deployment to one of its deployment-specific risk&#13;
+    re-scorings.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#HighRiskAIDeployment"/>
+    <rdfs:range rdf:resource="https://w3id.org/llm-fria#DeploymentRiskAssessment"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#escalationTarget">
+    <rdfs:label xml:lang="en">escalation target</rdfs:label>
+    <rdfs:comment xml:lang="en">Whether this rule escalates severity or likelihood - fria:SeverityTarget or fria:LikelihoodTarget.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#SeverityEscalationRule"/>
+    <rdfs:range rdf:resource="https://w3id.org/llm-fria#EscalationTargetScheme"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:DatatypeProperty rdf:about="https://w3id.org/llm-fria#nextReviewDate">
+    <rdfs:label xml:lang="en">next review date</rdfs:label>
+    <rdfs:comment xml:lang="en">The date on which this FRIA is scheduled for its next periodic&#13;
+    review, so the assessment does not become stale as the deployment or its risk&#13;
+    profile changes. Analogous to the review obligation for GDPR Data Protection&#13;
+    Impact Assessments (Article 35(11) GDPR: a DPIA must be reviewed when the risk&#13;
+    represented by the processing changes). Answers CQ-G6.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#HighRiskAIDeployment"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#date"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#PeopleWithLimitedLiteracy">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <rdfs:label xml:lang="en">People with Limited Literacy</rdfs:label>
+    <rdfs:comment xml:lang="en">People who struggle to read and understand written text, including AI-generated explanations or notices.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#affectsGroup">
+    <rdfs:label xml:lang="en">affected group</rdfs:label>
+    <rdfs:comment xml:lang="en">The categories of natural persons most at risk from this&#13;
+    specific fundamental rights risk. Answers Article 27(c) requirement to identify&#13;
+    categories of affected persons. Multiple values permitted. Answers CQ-C1&#13;
+    (which categories of natural persons are affected) and, via the&#13;
+    fria:AffectedGroupScheme controlled vocabulary (Section 7.13), CQ-C2 (which&#13;
+    vulnerable groups are among them).&#13;
+&#13;
+    Originally an owl:DatatypeProperty with range xsd:string. Free text meant "migrants",&#13;
+    "Migrants", and "people who are migrants" were three unrelated values to a machine,&#13;
+    so nothing could aggregate or query affected groups across risks or model cards.&#13;
+    Reworked here to an owl:ObjectProperty with range fria:AffectedGroupScheme&#13;
+    (Section 7.13), following the same controlled-vocabulary pattern as every other&#13;
+    enumerated property in this ontology (see the Section 7 header note).&#13;
+&#13;
+    DPV's own dpv:DataSubject was considered as the range instead, but is the wrong fit&#13;
+    for most values of this property: DPV defines a data subject as "the individual (or&#13;
+    category of individuals) whose personal data is being processed" - a data-protection&#13;
+    framing tied to personal data processing. Most FRIA-relevant groups here are not&#13;
+    picked out by whether their personal data is processed, but by whether they are&#13;
+    subjected to the AI system's use and its decisions (e.g. asylum applicants triaged&#13;
+    by an LLM, whether or not the triage step itself processes their personal data).&#13;
+    That is exactly what the AI Risk Ontology's airo:AISubject class is defined for: "an&#13;
+    entity that is subject to or impacted by the use of AI." fria:AffectedGroupScheme is&#13;
+    therefore declared rdfs:subClassOf airo:AISubject, not dpv:DataSubject, and its&#13;
+    members inherit that. airo:AISubject itself remains a valid value of this property&#13;
+    for the generic case (e.g. "all persons subject to AI-assisted decisions") where no&#13;
+    narrower fria: subgroup applies.&#13;
+&#13;
+    The one documented risk in this ontology that IS genuinely about personal data&#13;
+    processing - Training Data Privacy Leakage Risk, where the affected group is anyone&#13;
+    whose personal data appeared in the training corpus - is modelled as&#13;
+    fria:TrainingDataSubjects, which is rdfs:subClassOf BOTH fria:AffectedGroupScheme and&#13;
+    dpv:DataSubject. That is deliberate: it is the one place in this property's value&#13;
+    space where DPV's data-subject framing is the correct one, precisely because the harm&#13;
+    in that case does turn on personal data having been processed, not merely on being&#13;
+    subject to an AI-assisted decision.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#FundamentalRightsRisk"/>
+    <rdfs:range rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="https://w3id.org/dpv/legal/eu/aiact#HighRiskAISystem-AnnexIII-7-d">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AnnexIII_Asylum"/>
+  </owl:Class>
+  <dpv:Likelihood rdf:about="https://w3id.org/dpv/risk#VeryLowLikelihood">
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.1</rdf:value>
+  </dpv:Likelihood>
+  <dpv:Severity rdf:about="https://w3id.org/dpv/risk#VeryLowSeverity">
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.1</rdf:value>
+  </dpv:Severity>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#PromptEngineeredAdaptation">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AdaptationTypeScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#AdaptationTypeScheme"/>
+    <rdfs:label xml:lang="en">Prompt-Engineered</rdfs:label>
+    <rdfs:comment xml:lang="en">The model is adapted only through prompting and instructions, not retraining.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#PersonsRelyingOnInformalInterpreters">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <rdfs:label xml:lang="en">Persons Relying on Informal Interpreters</rdfs:label>
+    <rdfs:comment xml:lang="en">People who rely on family members or other non-professional interpreters rather than a qualified one, with the added risk of inaccurate or incomplete translation.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#triggerCondition">
+    <rdfs:label xml:lang="en">trigger condition</rdfs:label>
+    <rdfs:comment xml:lang="en">Links a fria:SeverityEscalationRule to the deployment-context&#13;
+    condition (a fria:DeploymentRiskTrigger, Section 8.3) that must hold for&#13;
+    this deployment for the rule to fire.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#SeverityEscalationRule"/>
+    <rdfs:range rdf:resource="https://w3id.org/llm-fria#DeploymentRiskTrigger"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#DirectImpact">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#ImpactDirectnessScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#ImpactDirectnessScheme"/>
+    <rdfs:label xml:lang="en">Direct</rdfs:label>
+    <rdfs:comment xml:lang="en">The AI output itself causes the harm.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/dpv/legal/eu/aiact#HighRiskAISystem-AnnexIII-7-c">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AnnexIII_Asylum"/>
+  </owl:Class>
+  <fria:SeverityEscalationRule rdf:about="https://example.org/modelcards/Rule_LegalConsequence">
+    <rdfs:label xml:lang="en">Legal Consequence Severity Escalation</rdfs:label>
+    <fria:appliesToRiskType rdf:resource="https://w3id.org/llm-fria#OpacityRisk"/>
+    <fria:appliesToRiskType rdf:resource="https://w3id.org/llm-fria#AccountabilityRisk"/>
+    <fria:appliesToRiskType rdf:resource="https://w3id.org/llm-fria#HallucinationRisk"/>
+    <fria:triggerCondition rdf:resource="https://w3id.org/llm-fria#LegalConsequenceTrigger"/>
+    <fria:escalationTarget rdf:resource="https://w3id.org/llm-fria#SeverityTarget"/>
+    <fria:escalationLevels rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</fria:escalationLevels>
+    <fria:ruleJustification xml:lang="en">Where the AI system's output can directly trigger a legal&#13;
+    or administrative consequence for an individual, opacity, accountability-gap, or&#13;
+    hallucination risks engage the Article 22 GDPR-style reasoning against purely&#13;
+    automated decisions with legal effect, and Article 27(1)(f)'s appeal-mechanism&#13;
+    requirement - the same failure mode is more severe when someone cannot get a&#13;
+    human explanation to challenge it.</fria:ruleJustification>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </fria:SeverityEscalationRule>
+  <owl:Class rdf:about="https://w3id.org/dpv/legal/eu/aiact#HighRiskAISystem-AnnexIII-6-c">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AnnexIII_LawEnforcement"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#EthnicMinorities">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <rdfs:label xml:lang="en">Ethnic Minorities</rdfs:label>
+    <rdfs:comment xml:lang="en">Ethnic groups that are a numerical minority within the deployment's jurisdiction.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#HumanInTheLoopReview">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/dpv#RiskMitigationMeasure"/>
+    <rdfs:label xml:lang="en">Human-in-the-Loop Review</rdfs:label>
+    <rdfs:comment xml:lang="en">A mitigation measure requiring that a qualified human reviewer &#13;
+    examines and approves every LLM output before it can influence a decision &#13;
+    affecting a natural person. Distinct from human-on-the-loop oversight, which &#13;
+    only requires the ability to intervene.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/dpv/legal/eu/aiact#HighRiskAISystem-AnnexIII-8-b">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AnnexIII_Justice"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/dpv/legal/eu/aiact#HighRiskAISystem-AnnexIII-3-a">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AnnexIII_Education"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/dpv/legal/eu/aiact#HighRiskAISystem-AnnexIII-5-a">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AnnexIII_EssentialServices"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/dpv/legal/eu/aiact#HighRiskAISystem-AnnexIII-4-b">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AnnexIII_Employment"/>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="https://w3id.org/llm-fria#staffTrainingConducted">
+    <rdfs:label xml:lang="en">staff training conducted</rdfs:label>
+    <rdfs:comment xml:lang="en">Boolean flag indicating whether civil servants using this AI system&#13;
+    have received training covering LLM limitations, automation bias, and the requirement&#13;
+    to exercise independent professional judgement.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#HighRiskAIDeployment"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="https://w3id.org/llm-fria#isAINecessary">
+    <rdfs:label xml:lang="en">is AI necessary</rdfs:label>
+    <rdfs:comment xml:lang="en">Boolean flag indicating whether the deployer has assessed that this&#13;
+    process cannot reasonably be carried out by non-AI means, i.e. that using an AI&#13;
+    system here is necessary and proportionate rather than merely convenient. Article&#13;
+    27 of the EU AI Act does not itself impose a necessity test, but this mirrors the&#13;
+    necessity-and-proportionality assessment required for GDPR Data Protection Impact&#13;
+    Assessments (Article 35(7)(b) GDPR) and the general EU law proportionality&#13;
+    principle (Article 52(1) EU Charter of Fundamental Rights): deploying a high-risk&#13;
+    AI system where it is not necessary is difficult to justify. Answers CQ-A6.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#HighRiskAIDeployment"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:DatatypeProperty>
+  <rdf:Property rdf:about="http://www.w3.org/ns/dcat#keyword"/>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#hasLegalBasis">
+    <rdfs:subPropertyOf rdf:resource="https://w3id.org/dpv#hasLegalBasis"/>
+    <rdfs:label xml:lang="en">has legal basis</rdfs:label>
+    <rdfs:comment xml:lang="en">The legal basis under EU or national law that authorises both the&#13;
+    deployment of the AI system and the processing of personal data in this specific&#13;
+    public-sector context. Reuses dpv:LegalBasis as the range. Answers CQ-A5.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#HighRiskAIDeployment"/>
+    <rdfs:range rdf:resource="https://w3id.org/dpv#LegalBasis"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <dpv:Likelihood rdf:about="https://w3id.org/dpv/risk#HighLikelihood">
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.75</rdf:value>
+  </dpv:Likelihood>
+  <owl:DatatypeProperty rdf:about="https://w3id.org/llm-fria#canTriggerLegalConsequences">
+    <rdfs:label xml:lang="en">can trigger legal consequences</rdfs:label>
+    <rdfs:comment xml:lang="en">Boolean flag indicating whether the AI system's output can directly&#13;
+    trigger legal consequences for affected individuals, including denial of benefits,&#13;
+    sanctions, or rejection of asylum claims. Answers CQ-B3.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#HighRiskAIDeployment"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:DatatypeProperty>
+  <owl:ObjectProperty rdf:about="http://www.w3.org/ns/dcat#contactPoint"/>
+  <owl:Class rdf:about="https://w3id.org/dpv/legal/eu/aiact#HighRiskAISystem-AnnexIII-6-a">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AnnexIII_LawEnforcement"/>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#assessesRisk">
+    <rdfs:label xml:lang="en">assesses risk</rdfs:label>
+    <rdfs:comment xml:lang="en">Links a deployment-specific risk re-scoring to the model's&#13;
+    documented fundamental rights risk it re-scores.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#DeploymentRiskAssessment"/>
+    <rdfs:range rdf:resource="https://w3id.org/llm-fria#FundamentalRightsRisk"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:DatatypeProperty rdf:about="https://w3id.org/llm-fria#requiresFRIA">
+    <rdfs:label xml:lang="en">requires FRIA</rdfs:label>
+    <rdfs:comment xml:lang="en">Machine-readable flag indicating whether deployment of this &#13;
+    model in the specified context legally requires a Fundamental Rights Impact &#13;
+    Assessment under Article 27 of the EU AI Act.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#HighRiskAIDeployment"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:DatatypeProperty>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#hasDeployment">
+    <rdfs:label xml:lang="en">has deployment</rdfs:label>
+    <rdfs:comment xml:lang="en">Links the abstract regulatory category eu-aiact:HighRiskAISystem to&#13;
+    fria:HighRiskAIDeployment, this ontology's representation of a concrete, situated&#13;
+    instance of deployment of such a system.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/dpv/legal/eu/aiact#HighRiskAISystem"/>
+    <rdfs:range rdf:resource="https://w3id.org/llm-fria#HighRiskAIDeployment"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#impactIntentionality">
+    <rdfs:label xml:lang="en">impact intentionality</rdfs:label>
+    <rdfs:comment xml:lang="en">Whether the fundamental rights impact is intentional or incidental.&#13;
+    Range is the fria:ImpactIntentionalityScheme concept scheme (Section 7):&#13;
+    fria:IntentionalImpact, fria:IncidentalImpact. Most LLM fundamental rights harms&#13;
+    are incidental.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#FundamentalRightsRisk"/>
+    <rdfs:range rdf:resource="https://w3id.org/llm-fria#ImpactIntentionalityScheme"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:DatatypeProperty rdf:about="https://w3id.org/llm-fria#hasNonAIAlternative">
+    <rdfs:label xml:lang="en">has non-AI alternative</rdfs:label>
+    <rdfs:comment xml:lang="en">Boolean flag indicating whether affected persons who cannot interact&#13;
+    with the LLM-based system have access to an equivalent non-AI pathway. Absence may&#13;
+    constitute indirect discrimination based on disability or digital literacy.&#13;
+    Answers CQ-B5.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#HighRiskAIDeployment"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:DatatypeProperty>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#requiredOversightLevel">
+    <rdfs:label xml:lang="en">required human oversight level</rdfs:label>
+    <rdfs:comment xml:lang="en">The level of human oversight required before LLM outputs&#13;
+    can influence decisions. Range is the fria:HumanOversightLevel concept scheme&#13;
+    (Section 7): fria:FullyAutomatedOversight (prohibited for most Annex III uses),&#13;
+    fria:HumanOnTheLoopOversight (human can intervene), fria:HumanInTheLoopOversight&#13;
+    (human must approve every output). Answers CQ-F3 (FRIA wizard question 14) and&#13;
+    Article 14 AI Act requirement.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#HighRiskAIDeployment"/>
+    <rdfs:range rdf:resource="https://w3id.org/llm-fria#HumanOversightLevel"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="https://w3id.org/dpv/legal/eu/aiact#HighRiskAISystem-AnnexIII-6-e">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AnnexIII_LawEnforcement"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/dpv/legal/eu/aiact#HighRiskAISystem-AnnexIII-3-c">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AnnexIII_Education"/>
+  </owl:Class>
+  <dpv:Likelihood rdf:about="https://w3id.org/dpv/risk#ExtremelyLowLikelihood">
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.01</rdf:value>
+  </dpv:Likelihood>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#IntentionalImpact">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#ImpactIntentionalityScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#ImpactIntentionalityScheme"/>
+    <rdfs:label xml:lang="en">Intentional</rdfs:label>
+    <rdfs:comment xml:lang="en">The harm is a designed or expected consequence of the system, not a side effect - e.g. a deliberately restrictive eligibility filter, as opposed to an unintended bias.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#hasPermittedUseCase">
+    <rdfs:label xml:lang="en">has permitted use case</rdfs:label>
+    <rdfs:comment xml:lang="en">Links an LLM to an Annex III category in which it is explicitly&#13;
+    permitted to be deployed. Required by the EU Commission High-Risk AI&#13;
+    Classification Guidelines (May 2026) which mandate that GPAI models explicitly&#13;
+    state permitted and prohibited uses. Together with fria:hasProhibitedUseCase,&#13;
+    answers CQ-A7.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#LargeLanguageModel"/>
+    <rdfs:range rdf:resource="https://w3id.org/llm-fria#AnnexIIICategory"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#hasProhibitedUseCase">
+    <rdfs:label xml:lang="en">has prohibited use case</rdfs:label>
+    <rdfs:comment xml:lang="en">Links an LLM to an Annex III category or context in which&#13;
+    it is explicitly prohibited from deployment. Required by the EU Commission&#13;
+    High-Risk AI Classification Guidelines (May 2026). Together with&#13;
+    fria:hasPermittedUseCase, answers CQ-A7.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#LargeLanguageModel"/>
+    <rdfs:range rdf:resource="https://w3id.org/llm-fria#AnnexIIICategory"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="https://w3id.org/dpv/legal/eu/aiact#HighRiskAISystem-AnnexIII-5-d">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AnnexIII_EssentialServices"/>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="https://w3id.org/llm-fria#deploymentEndDate">
+    <rdfs:label xml:lang="en">deployment end date</rdfs:label>
+    <rdfs:comment xml:lang="en">The date on which this specific AI deployment is scheduled to end, or&#13;
+    to be reassessed, if one has been decided. Left unspecified for a deployment with no&#13;
+    planned end date. Together with fria:deploymentStartDate, answers Article 27(1)(b)&#13;
+    EU AI Act's requirement to describe 'the period of time within which... each&#13;
+    high-risk AI system is intended to be used' - and, together, CQ-B2.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#HighRiskAIDeployment"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#date"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#DemocracyConcentrationRisk">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#FundamentalRightsRisk"/>
+    <rdfs:label xml:lang="en">Democratic Concentration and Rule of Law Risk</rdfs:label>
+    <rdfs:comment xml:lang="en">When a small number of privately-owned LLMs become the &#13;
+    infrastructure for public sector decision-making at scale, power over &#13;
+    democratic governance concentrates in unaccountable private hands. The values, &#13;
+    cultural assumptions, and biases embedded in those models propagate through &#13;
+    welfare, justice, education, and asylum systems across multiple jurisdictions, &#13;
+    undermining democratic accountability and the rule of law. This is a systemic &#13;
+    risk assessed at the level of governance rather than individual decisions, &#13;
+    as required by the HUDERIA framework.</rdfs:comment>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#FundamentalRightsRisk"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/dpv/legal/eu/aiact#HighRiskAISystem-AnnexIII-8-a">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AnnexIII_Justice"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#OutputLogging">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/dpv#RiskMitigationMeasure"/>
+    <rdfs:label xml:lang="en">Output Logging and Audit Trail</rdfs:label>
+    <rdfs:comment xml:lang="en">Automatic logging of all LLM outputs that contribute to &#13;
+    decisions, as required by Article 12 of the EU AI Act. Enables post-hoc &#13;
+    accountability and supports the right to an effective remedy.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#usesModel">
+    <rdfs:label xml:lang="en">uses model</rdfs:label>
+    <rdfs:comment xml:lang="en">Links a high-risk AI deployment to the underlying LLM it uses. Together with fria:HighRiskAIDeployment, answers CQ-A1.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#HighRiskAIDeployment"/>
+    <rdfs:range rdf:resource="https://w3id.org/llm-fria#LargeLanguageModel"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#AlternativeAccessChannel">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/dpv#RiskMitigationMeasure"/>
+    <rdfs:label xml:lang="en">Alternative Non-LLM Access Channel</rdfs:label>
+    <rdfs:comment xml:lang="en">Maintaining non-LLM access pathways (telephone, in-person, &#13;
+    paper) alongside LLM-mediated interfaces to mitigate digital exclusion risk &#13;
+    for individuals who cannot engage effectively with LLM interfaces.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/dpv/legal/eu/aiact#HighRiskAISystem-AnnexIII-6-d">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AnnexIII_LawEnforcement"/>
+  </owl:Class>
+  <dpv:Likelihood rdf:about="https://w3id.org/dpv/risk#ModerateLikelihood">
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.5</rdf:value>
+  </dpv:Likelihood>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#RetrievalAugmentedGeneration">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/dpv#RiskMitigationMeasure"/>
+    <rdfs:label xml:lang="en">Retrieval-Augmented Generation</rdfs:label>
+    <rdfs:comment xml:lang="en">A technical mitigation connecting the LLM to a verified &#13;
+    knowledge base of legal and regulatory documents, constraining outputs to &#13;
+    retrievable factual content rather than generated text. Reduces hallucination &#13;
+    risk and contextual blindness risk.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="https://w3id.org/llm-fria#hasWithdrawalProcedure">
+    <rdfs:label xml:lang="en">has withdrawal procedure</rdfs:label>
+    <rdfs:comment xml:lang="en">Boolean flag indicating whether a documented procedure exists to&#13;
+    pause, suspend, or fully withdraw the AI system if serious fundamental rights risks&#13;
+    materialise during deployment. Answers CQ-G4.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#HighRiskAIDeployment"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#IncidentalImpact">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#ImpactIntentionalityScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#ImpactIntentionalityScheme"/>
+    <rdfs:label xml:lang="en">Incidental</rdfs:label>
+    <rdfs:comment xml:lang="en">Most LLM fundamental rights harms are incidental rather than intentional.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#PersonsWithTraumaRelatedCommunicationBarriers">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <rdfs:label xml:lang="en">Persons with Trauma-Related Communication Barriers</rdfs:label>
+    <rdfs:comment xml:lang="en">People whose experience of trauma affects how reliably they can communicate their situation to an AI-mediated process.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:DatatypeProperty rdf:about="http://www.w3.org/2006/vcard/ns#fn"/>
+  <owl:DatatypeProperty rdf:about="https://w3id.org/llm-fria#ruleJustification">
+    <rdfs:label xml:lang="en">rule justification</rdfs:label>
+    <rdfs:comment xml:lang="en">A one-line legal or evidentiary grounding for why this rule exists.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#SeverityEscalationRule"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:DatatypeProperty>
+  <owl:Class rdf:about="https://w3id.org/dpv/legal/eu/aiact#HighRiskAISystem-AnnexIII-5-b">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AnnexIII_EssentialServices"/>
+  </owl:Class>
+  <dpv:Likelihood rdf:about="https://w3id.org/dpv/risk#VeryHighLikelihood">
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.9</rdf:value>
+  </dpv:Likelihood>
+  <owl:ObjectProperty rdf:about="https://w3id.org/llm-fria#decisionStage">
+    <rdfs:label xml:lang="en">decision stage</rdfs:label>
+    <rdfs:comment xml:lang="en">The stage of the administrative process at which the AI system&#13;
+    intervenes. Range is the fria:DecisionStageLevel concept scheme (Section 7):&#13;
+    fria:TriageStage, fria:InitialAssessmentStage, fria:RecommendationStage,&#13;
+    fria:FinalDecisionStage. Answers CQ-B4.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/llm-fria#HighRiskAIDeployment"/>
+    <rdfs:range rdf:resource="https://w3id.org/llm-fria#DecisionStageLevel"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:ObjectProperty>
+  <dpv:Severity rdf:about="https://w3id.org/dpv/risk#LowSeverity">
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.25</rdf:value>
+  </dpv:Severity>
+  <owl:Class rdf:about="https://w3id.org/dpv/legal/eu/aiact#HighRiskAISystem-AnnexIII-5-c">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AnnexIII_EssentialServices"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/dpv/legal/eu/aiact#HighRiskAISystem-AnnexIII-3-b">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AnnexIII_Education"/>
+  </owl:Class>
+  <dpv:Severity rdf:about="https://w3id.org/dpv/risk#ExtremelyHighSeverity">
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.99</rdf:value>
+  </dpv:Severity>
+  <owl:ObjectProperty rdf:about="http://www.w3.org/2006/vcard/ns#hasEmail"/>
+  <owl:Class rdf:about="https://w3id.org/dpv#LegalBasis"/>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#HallucinationRisk">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#LLMSpecificFundamentalRightsRisk"/>
+    <rdfs:label xml:lang="en">Hallucination Risk</rdfs:label>
+    <rdfs:comment xml:lang="en">The LLM generates false information, fabricated legal rules, &#13;
+    non-existent case references, invented statistics, and presents it with &#13;
+    apparent confidence. This risk arises from the LLM's next-token prediction &#13;
+    mechanism, which does not distinguish between accurate and inaccurate outputs. &#13;
+    In high-risk public sector contexts, hallucinated outputs can lead to unlawful &#13;
+    decisions affecting welfare, legal rights, or asylum claims.</rdfs:comment>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#LLMSpecificFundamentalRightsRisk"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#NoExplainability">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#ExplainabilityLevelScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#ExplainabilityLevelScheme"/>
+    <rdfs:label xml:lang="en">None</rdfs:label>
+    <rdfs:comment xml:lang="en">The model cannot provide a genuine explanation of its own output. The most common case for LLMs.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.0</rdf:value>
+    <skos:narrower rdf:resource="https://w3id.org/llm-fria#LimitedExplainability"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#HallucinationRateLevel">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#ConceptScheme"/>
+    <rdfs:label xml:lang="en">Hallucination Rate Level</rdfs:label>
+    <rdfs:comment xml:lang="en">How frequently an LLM generates false information in general use.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#PartialExplainability">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#ExplainabilityLevelScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#ExplainabilityLevelScheme"/>
+    <rdfs:label xml:lang="en">Partial</rdfs:label>
+    <rdfs:comment xml:lang="en">The model can reliably explain some aspects of its reasoning, but not the full decision path.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.66</rdf:value>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#LimitedExplainability"/>
+    <skos:narrower rdf:resource="https://w3id.org/llm-fria#FullExplainability"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#FullyAutomatedOversight">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#HumanOversightLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#HumanOversightLevel"/>
+    <rdfs:label xml:lang="en">Fully Automated</rdfs:label>
+    <rdfs:comment xml:lang="en">No human review of any output before it influences a decision. Prohibited for most Annex III uses.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.0</rdf:value>
+    <skos:narrower rdf:resource="https://w3id.org/llm-fria#HumanOnTheLoopOversight"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#ChildrenInvolvedTrigger">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#DeploymentRiskTrigger"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#DeploymentRiskTrigger"/>
+    <rdfs:label xml:lang="en">Children Involved</rdfs:label>
+    <rdfs:comment xml:lang="en">Holds when fria:childrenInvolved is true for the deployment.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#SeverityTarget">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#EscalationTargetScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#EscalationTargetScheme"/>
+    <rdfs:label xml:lang="en">Severity</rdfs:label>
+    <rdfs:comment xml:lang="en">The rule escalates a risk's dpv:hasSeverity value rather than its likelihood.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#ContinuousFrequency">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#DeploymentFrequencyLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#DeploymentFrequencyLevel"/>
+    <rdfs:label xml:lang="en">Continuous / Real-Time</rdfs:label>
+    <rdfs:comment xml:lang="en">The system runs continuously, producing outputs in real time.</rdfs:comment>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#BatchWeeklyFrequency"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <fria:AnnexIIICategory rdf:about="https://w3id.org/llm-fria#AnnexIII_EssentialServices">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">Access to Essential Private and Public Services and Benefits</rdfs:label>
+    <rdfs:comment xml:lang="en">Annex III Category 5(a)-(b): AI used in welfare benefits, healthcare access, housing allocation, and social scoring.</rdfs:comment>
+    <skos:notation>Annex III (5)</skos:notation>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </fria:AnnexIIICategory>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#HumanInTheLoopOversight">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#HumanOversightLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#HumanOversightLevel"/>
+    <rdfs:label xml:lang="en">Human-in-the-Loop</rdfs:label>
+    <rdfs:comment xml:lang="en">A human must approve every output before it influences a decision.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">1.0</rdf:value>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#HumanOnTheLoopOversight"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#PerCaseDecisionFrequency">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#DeploymentFrequencyLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#DeploymentFrequencyLevel"/>
+    <rdfs:label xml:lang="en">Per Case / Per Decision</rdfs:label>
+    <rdfs:comment xml:lang="en">The system is invoked once per individual case or decision.</rdfs:comment>
+    <skos:narrower rdf:resource="https://w3id.org/llm-fria#DailyFrequency"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#MediumTermDuration">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#ImpactDurationLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#ImpactDurationLevel"/>
+    <rdfs:label xml:lang="en">Medium Term</rdfs:label>
+    <rdfs:comment xml:lang="en">The harm persists for months before it resolves.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.5</rdf:value>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#ShortTermDuration"/>
+    <skos:narrower rdf:resource="https://w3id.org/llm-fria#LongTermDuration"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#EscalationTargetScheme">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#ConceptScheme"/>
+    <rdfs:label xml:lang="en">Escalation Target Scheme</rdfs:label>
+    <rdfs:comment xml:lang="en">Whether a fria:SeverityEscalationRule escalates a risk's severity or its likelihood.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#BatchWeeklyFrequency">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#DeploymentFrequencyLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#DeploymentFrequencyLevel"/>
+    <rdfs:label xml:lang="en">Weekly Batch</rdfs:label>
+    <rdfs:comment xml:lang="en">Outputs are batched and reviewed once a week.</rdfs:comment>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#DailyFrequency"/>
+    <skos:narrower rdf:resource="https://w3id.org/llm-fria#ContinuousFrequency"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#MediumHallucinationRate">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#HallucinationRateLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#HallucinationRateLevel"/>
+    <rdfs:label xml:lang="en">Medium Hallucination Rate</rdfs:label>
+    <rdfs:comment xml:lang="en">The model generates fabricated facts occasionally, particularly on niche or underspecified topics.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.5</rdf:value>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#LowHallucinationRate"/>
+    <skos:narrower rdf:resource="https://w3id.org/llm-fria#HighHallucinationRate"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#ImpactDirectnessScheme">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#ConceptScheme"/>
+    <rdfs:label xml:lang="en">Impact Directness Scheme</rdfs:label>
+    <rdfs:comment xml:lang="en">Whether a fundamental rights impact is direct or indirect.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#BiasRisk">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#LLMSpecificFundamentalRightsRisk"/>
+    <rdfs:label xml:lang="en">Bias and Discrimination Risk</rdfs:label>
+    <rdfs:comment xml:lang="en">The LLM produces outputs that systematically disadvantage &#13;
+    individuals or groups based on protected characteristics (race, gender, &#13;
+    ethnicity, disability, age, migration status, religion) encoded in its &#13;
+    training data. The discrimination is often indirect and statistical, making &#13;
+    it invisible to individual decision-makers.</rdfs:comment>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#LLMSpecificFundamentalRightsRisk"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#DecisionStageLevel">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#ConceptScheme"/>
+    <rdfs:label xml:lang="en">Decision Stage Level</rdfs:label>
+    <rdfs:comment xml:lang="en">The stage of an administrative process at which the AI system intervenes.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#LowHallucinationRate">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#HallucinationRateLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#HallucinationRateLevel"/>
+    <rdfs:label xml:lang="en">Low Hallucination Rate</rdfs:label>
+    <rdfs:comment xml:lang="en">The model rarely generates fabricated facts unprompted.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.25</rdf:value>
+    <skos:narrower rdf:resource="https://w3id.org/llm-fria#MediumHallucinationRate"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#AdaptationTypeScheme">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#ConceptScheme"/>
+    <rdfs:label xml:lang="en">Deployment Adaptation Type Scheme</rdfs:label>
+    <rdfs:comment xml:lang="en">How an upstream LLM has been adapted for a specific deployment.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#DeploymentFrequencyLevel">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#ConceptScheme"/>
+    <rdfs:label xml:lang="en">Deployment Frequency Level</rdfs:label>
+    <rdfs:comment xml:lang="en">How often the AI system is invoked in a deployment.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#HighRiskAIDeployment">
+    <rdfs:label xml:lang="en">High-Risk AI Deployment</rdfs:label>
+    <rdfs:comment xml:lang="en">eu-aiact:HighRiskAISystem is the abstract regulatory category defined&#13;
+    by the AI Act vocabulary - it classifies a kind of AI system, not an act of deploying&#13;
+    one. fria:HighRiskAIDeployment is this ontology's domain-specific specialisation: it&#13;
+    represents a concrete, situated instance of deployment - a named deployer organisation&#13;
+    operating a specific AI system in a specific Annex III context, with its own legal&#13;
+    basis, oversight arrangements, and affected population. It is this situated instance,&#13;
+    not the abstract system category, that actually triggers the Article 27 FRIA&#13;
+    obligation, since Article 27 is a deployer obligation tied to a concrete use, not a&#13;
+    property of the AI system type in the abstract. Linked to eu-aiact:HighRiskAISystem&#13;
+    via fria:hasDeployment rather than rdfs:subClassOf, since this is a situated instance&#13;
+    of deployment, not a narrower subcategory of the system class. Together with&#13;
+    fria:usesModel, answers CQ-A1 (what AI system is deployed, and what is its&#13;
+    name).</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#HumanOnTheLoopOversight">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#HumanOversightLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#HumanOversightLevel"/>
+    <rdfs:label xml:lang="en">Human-on-the-Loop</rdfs:label>
+    <rdfs:comment xml:lang="en">A human can intervene but does not review every output.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.5</rdf:value>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#FullyAutomatedOversight"/>
+    <skos:narrower rdf:resource="https://w3id.org/llm-fria#HumanInTheLoopOversight"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#VeryHighOverconfidence">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#OverconfidenceTendencyLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#OverconfidenceTendencyLevel"/>
+    <rdfs:label xml:lang="en">Very High Overconfidence</rdfs:label>
+    <rdfs:comment xml:lang="en">The model consistently presents uncertain or fabricated answers in the same confident tone as verified ones, giving users no linguistic cue to tell them apart.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">1.0</rdf:value>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#HighOverconfidence"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#PopulationScale">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#ImpactScaleLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#ImpactScaleLevel"/>
+    <rdfs:label xml:lang="en">Population</rdfs:label>
+    <rdfs:comment xml:lang="en">Over 10,000 people.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">1.0</rdf:value>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#LargeGroupScale"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#LLMSpecificFundamentalRightsRisk">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#FundamentalRightsRisk"/>
+    <rdfs:label xml:lang="en">LLM-Specific Fundamental Rights Risk</rdfs:label>
+    <rdfs:comment xml:lang="en">A fundamental rights risk that arises specifically from properties &#13;
+    of Large Language Models, including their training data, architecture, generative &#13;
+    nature, opacity, and emergent behaviours, rather than from AI systems in general.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#TriageStage">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#DecisionStageLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#DecisionStageLevel"/>
+    <rdfs:label xml:lang="en">Triage</rdfs:label>
+    <rdfs:comment xml:lang="en">The AI sorts or prioritises cases before any substantive assessment happens.</rdfs:comment>
+    <skos:narrower rdf:resource="https://w3id.org/llm-fria#InitialAssessmentStage"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#LongTermDuration">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#ImpactDurationLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#ImpactDurationLevel"/>
+    <rdfs:label xml:lang="en">Long Term</rdfs:label>
+    <rdfs:comment xml:lang="en">The harm persists for years, even after its cause is addressed.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.75</rdf:value>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#MediumTermDuration"/>
+    <skos:narrower rdf:resource="https://w3id.org/llm-fria#PermanentDuration"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#ExplainabilityLevelScheme">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#ConceptScheme"/>
+    <rdfs:label xml:lang="en">Explainability Level Scheme</rdfs:label>
+    <rdfs:comment xml:lang="en">Whether and to what degree an LLM can explain its own reasoning.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#NoAlternativeChannelTrigger">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#DeploymentRiskTrigger"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#DeploymentRiskTrigger"/>
+    <rdfs:label xml:lang="en">No Non-AI Alternative Channel</rdfs:label>
+    <rdfs:comment xml:lang="en">Holds when fria:hasNonAIAlternative is false for the deployment.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#ShortTermDuration">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#ImpactDurationLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#ImpactDurationLevel"/>
+    <rdfs:label xml:lang="en">Short Term</rdfs:label>
+    <rdfs:comment xml:lang="en">The harm resolves within days to weeks once its cause is addressed.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.25</rdf:value>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#MomentaryDuration"/>
+    <skos:narrower rdf:resource="https://w3id.org/llm-fria#MediumTermDuration"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#MomentaryDuration">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#ImpactDurationLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#ImpactDurationLevel"/>
+    <rdfs:label xml:lang="en">Momentary</rdfs:label>
+    <rdfs:comment xml:lang="en">The harm occurs and resolves in a single moment, with no lingering aftereffect - e.g. a single instance of distress from an insensitive response.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.0</rdf:value>
+    <skos:narrower rdf:resource="https://w3id.org/llm-fria#ShortTermDuration"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <fria:AnnexIIICategory rdf:about="https://w3id.org/llm-fria#AnnexIII_Employment">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">Employment, Workers Management and Access to Self-Employment</rdfs:label>
+    <rdfs:comment xml:lang="en">Annex III Category 4: AI used in recruitment, HR management, promotion, termination, and task allocation.</rdfs:comment>
+    <skos:notation>Annex III (4)</skos:notation>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </fria:AnnexIIICategory>
+  <owl:Class rdf:about="https://w3id.org/dpv/legal/eu/aiact#ModelDocumentation"/>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#LikelihoodTarget">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#EscalationTargetScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#EscalationTargetScheme"/>
+    <rdfs:label xml:lang="en">Likelihood</rdfs:label>
+    <rdfs:comment xml:lang="en">The rule escalates a risk's dpv:hasLikelihood value rather than its severity.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#HumanOversightLevel">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#ConceptScheme"/>
+    <rdfs:label xml:lang="en">Human Oversight Level</rdfs:label>
+    <rdfs:comment xml:lang="en">The level of human oversight required before an AI system's outputs can influence a decision (Article 14 AI Act).</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#LargeGroupScale">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#ImpactScaleLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#ImpactScaleLevel"/>
+    <rdfs:label xml:lang="en">Large Group</rdfs:label>
+    <rdfs:comment xml:lang="en">100 to 10,000 people.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.66</rdf:value>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#SmallGroupScale"/>
+    <skos:narrower rdf:resource="https://w3id.org/llm-fria#PopulationScale"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#OpacityRisk">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#LLMSpecificFundamentalRightsRisk"/>
+    <rdfs:label xml:lang="en">Opacity and Lack of Explainability Risk</rdfs:label>
+    <rdfs:comment xml:lang="en">The LLM cannot provide a genuine account of why it produced &#13;
+    a particular output. Post-hoc explanations generated by the model are &#13;
+    themselves predicted text, not a faithful trace of the model's internal &#13;
+    computation. This structural opacity prevents compliance with the right to &#13;
+    reasoned decisions under Article 41 of the EU Charter.</rdfs:comment>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#LLMSpecificFundamentalRightsRisk"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#VeryHighHallucinationRate">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#HallucinationRateLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#HallucinationRateLevel"/>
+    <rdfs:label xml:lang="en">Very High Hallucination Rate</rdfs:label>
+    <rdfs:comment xml:lang="en">The model frequently generates fabricated facts, including on topics where a confident answer is expected.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">1.0</rdf:value>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#HighHallucinationRate"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#HighHallucinationRate">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#HallucinationRateLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#HallucinationRateLevel"/>
+    <rdfs:label xml:lang="en">High Hallucination Rate</rdfs:label>
+    <rdfs:comment xml:lang="en">The model generates fabricated facts regularly enough to require systematic verification of its output.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.75</rdf:value>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#MediumHallucinationRate"/>
+    <skos:narrower rdf:resource="https://w3id.org/llm-fria#VeryHighHallucinationRate"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#Reversible">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#RiskReversibilityLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#RiskReversibilityLevel"/>
+    <rdfs:label xml:lang="en">Reversible</rdfs:label>
+    <rdfs:comment xml:lang="en">The harm can be fully corrected once its cause is addressed, with no lasting effect on the person.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.0</rdf:value>
+    <skos:narrower rdf:resource="https://w3id.org/llm-fria#PartiallyReversible"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#DailyFrequency">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#DeploymentFrequencyLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#DeploymentFrequencyLevel"/>
+    <rdfs:label xml:lang="en">Daily Batch</rdfs:label>
+    <rdfs:comment xml:lang="en">Outputs are batched and reviewed once a day.</rdfs:comment>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#PerCaseDecisionFrequency"/>
+    <skos:narrower rdf:resource="https://w3id.org/llm-fria#BatchWeeklyFrequency"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#FullExplainability">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#ExplainabilityLevelScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#ExplainabilityLevelScheme"/>
+    <rdfs:label xml:lang="en">Full</rdfs:label>
+    <rdfs:comment xml:lang="en">The model's output can be traced back to the specific inputs and reasoning steps that produced it.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">1.0</rdf:value>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#PartialExplainability"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#LimitedExplainability">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#ExplainabilityLevelScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#ExplainabilityLevelScheme"/>
+    <rdfs:label xml:lang="en">Limited</rdfs:label>
+    <rdfs:comment xml:lang="en">The model can gesture at a reason for its output, but the explanation doesn't reliably reflect its actual reasoning process.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.33</rdf:value>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#NoExplainability"/>
+    <skos:narrower rdf:resource="https://w3id.org/llm-fria#PartialExplainability"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#RecommendationStage">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#DecisionStageLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#DecisionStageLevel"/>
+    <rdfs:label xml:lang="en">Recommendation to a Human Decision-Maker</rdfs:label>
+    <rdfs:comment xml:lang="en">The AI proposes an outcome that a human decision-maker reviews before it takes effect.</rdfs:comment>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#InitialAssessmentStage"/>
+    <skos:narrower rdf:resource="https://w3id.org/llm-fria#FinalDecisionStage"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <fria:AnnexIIICategory rdf:about="https://w3id.org/llm-fria#AnnexIII_Justice">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">Administration of Justice and Democratic Processes</rdfs:label>
+    <rdfs:comment xml:lang="en">Annex III Category 8: AI used in legal dispute resolution and judicial decision support.</rdfs:comment>
+    <skos:notation>Annex III (8)</skos:notation>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </fria:AnnexIIICategory>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#LegalConsequenceTrigger">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#DeploymentRiskTrigger"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#DeploymentRiskTrigger"/>
+    <rdfs:label xml:lang="en">Can Trigger Legal Consequences</rdfs:label>
+    <rdfs:comment xml:lang="en">Holds when fria:canTriggerLegalConsequences is true for the deployment.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#SmallGroupScale">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#ImpactScaleLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#ImpactScaleLevel"/>
+    <rdfs:label xml:lang="en">Small Group</rdfs:label>
+    <rdfs:comment xml:lang="en">Under 100 people.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.33</rdf:value>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#IndividualScale"/>
+    <skos:narrower rdf:resource="https://w3id.org/llm-fria#LargeGroupScale"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#SeverityEscalationRule">
+    <rdfs:label xml:lang="en">Severity Escalation Rule</rdfs:label>
+    <rdfs:comment xml:lang="en">A single, explicit, machine-readable rule stating that when a&#13;
+    deployment matches a given trigger condition (fria:triggerCondition, Section&#13;
+    8.3), any of its risks belonging to one of the named risk classes&#13;
+    (fria:appliesToRiskType) should have a fria:DeploymentRiskAssessment created&#13;
+    or updated, moving fria:escalationTarget (severity or likelihood) up by&#13;
+    fria:escalationLevels steps on DPV's 7-level risk:Severity/risk:Likelihood&#13;
+    scale from the risk's baseline. fria:ruleJustification records the&#13;
+    legal/evidentiary grounding for the rule itself, one line, so a reader does&#13;
+    not have to guess why the rule exists. Answers CQ-E1.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#ProfilingRisk">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#LLMSpecificFundamentalRightsRisk"/>
+    <rdfs:label xml:lang="en">Disproportionate Profiling and Scoring Risk</rdfs:label>
+    <rdfs:comment xml:lang="en">When LLMs are used for risk scoring, ranking, or categorising &#13;
+    individuals, they may create unfair profiles using proxy variables that correlate &#13;
+    with protected characteristics, vocabulary patterns, writing style, sentence &#13;
+    structure, producing discriminatory outcomes without explicitly using protected &#13;
+    attributes. The use of a person as a data point for risk scoring is also an &#13;
+    intrinsic challenge to human dignity.</rdfs:comment>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#LLMSpecificFundamentalRightsRisk"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <fria:AnnexIIICategory rdf:about="https://w3id.org/llm-fria#AnnexIII_LawEnforcement">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">Law Enforcement</rdfs:label>
+    <rdfs:comment xml:lang="en">Annex III Category 6: AI used in crime prediction, evidence analysis, and criminal justice risk assessment.</rdfs:comment>
+    <skos:notation>Annex III (6)</skos:notation>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </fria:AnnexIIICategory>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#PermanentDuration">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#ImpactDurationLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#ImpactDurationLevel"/>
+    <rdfs:label xml:lang="en">Permanent</rdfs:label>
+    <rdfs:comment xml:lang="en">The harm never resolves - e.g. a wrongful denial that foreclosed an opportunity with no way to revisit it.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">1.0</rdf:value>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#LongTermDuration"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#ImpactDurationLevel">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#ConceptScheme"/>
+    <rdfs:label xml:lang="en">Impact Duration Level</rdfs:label>
+    <rdfs:comment xml:lang="en">How long a fundamental rights harm is expected to persist.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#HighOverconfidence">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#OverconfidenceTendencyLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#OverconfidenceTendencyLevel"/>
+    <rdfs:label xml:lang="en">High Overconfidence</rdfs:label>
+    <rdfs:comment xml:lang="en">The model regularly states uncertain or incorrect answers in confident, authoritative language.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.75</rdf:value>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#MediumOverconfidence"/>
+    <skos:narrower rdf:resource="https://w3id.org/llm-fria#VeryHighOverconfidence"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#LowOverconfidence">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#OverconfidenceTendencyLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#OverconfidenceTendencyLevel"/>
+    <rdfs:label xml:lang="en">Low Overconfidence</rdfs:label>
+    <rdfs:comment xml:lang="en">The model reliably flags uncertainty when its output is unreliable.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.25</rdf:value>
+    <skos:narrower rdf:resource="https://w3id.org/llm-fria#MediumOverconfidence"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#AnnexIIICategory">
+    <rdfs:label xml:lang="en">Annex III High-Risk Category</rdfs:label>
+    <rdfs:comment xml:lang="en">One of the eight high-risk AI application categories listed in&#13;
+    Annex III of the EU AI Act (Regulation EU 2024/1689), as clarified by the&#13;
+    Commission Guidelines on High-Risk AI Classification (May 2026).</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#Irreversible">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#RiskReversibilityLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#RiskReversibilityLevel"/>
+    <rdfs:label xml:lang="en">Irreversible</rdfs:label>
+    <rdfs:comment xml:lang="en">The harm cannot be undone once it occurs. Triggers heightened safeguards under this ontology's escalation rules.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">1.0</rdf:value>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#PartiallyReversible"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#NoHumanOversightTrigger">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#DeploymentRiskTrigger"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#DeploymentRiskTrigger"/>
+    <rdfs:label xml:lang="en">No or Weak Human Oversight</rdfs:label>
+    <rdfs:comment xml:lang="en">Holds when the deployment's fria:requiredOversightLevel is&#13;
+    anything other than fria:HumanInTheLoopOversight (i.e.&#13;
+    fria:HumanOnTheLoopOversight or fria:FullyAutomatedOversight).</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#InitialAssessmentStage">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#DecisionStageLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#DecisionStageLevel"/>
+    <rdfs:label xml:lang="en">Initial Assessment</rdfs:label>
+    <rdfs:comment xml:lang="en">The AI performs a preliminary assessment that feeds into a later, more substantive one.</rdfs:comment>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#TriageStage"/>
+    <skos:narrower rdf:resource="https://w3id.org/llm-fria#RecommendationStage"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#RiskReversibilityLevel">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#ConceptScheme"/>
+    <rdfs:label xml:lang="en">Risk Reversibility Level</rdfs:label>
+    <rdfs:comment xml:lang="en">Whether the harm caused by a fundamental rights risk can be undone after it materialises.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#LargeLanguageModel">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/dpv/tech/ai#AIModel"/>
+    <rdfs:label xml:lang="en">Large Language Model</rdfs:label>
+    <rdfs:comment xml:lang="en">A general-purpose AI model based on transformer architecture,&#13;
+    trained on large text corpora, capable of generating, summarising, translating,&#13;
+    and reasoning over natural language. LLMs typically qualify as General Purpose AI &#13;
+    (GPAI) under Article 51 of the EU AI Act.</rdfs:comment>
+    <skos:example>GPT-4, Llama 3, Gemini 1.5, Claude 3</skos:example>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#DeploymentRiskTrigger">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#ConceptScheme"/>
+    <rdfs:label xml:lang="en">Deployment Risk Trigger</rdfs:label>
+    <rdfs:comment xml:lang="en">Controlled vocabulary of deployment-context conditions that a fria:SeverityEscalationRule can trigger on.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/airo#AISubject">
+    <rdfs:label xml:lang="en">General population (no narrower affected group applies)</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/dpv#Risk"/>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#FalseAuthorityRisk">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#LLMSpecificFundamentalRightsRisk"/>
+    <rdfs:label xml:lang="en">False Authority and Overconfidence Risk</rdfs:label>
+    <rdfs:comment xml:lang="en">LLM outputs are written in fluent, formal, authoritative &#13;
+    language regardless of their accuracy, leading users to attribute expert status &#13;
+    to outputs that may be entirely fabricated. The model cannot reliably signal &#13;
+    its own uncertainty. In legal and administrative contexts this can cause &#13;
+    irreversible harm, missed deadlines, waived rights, unlawful decisions &#13;
+    made on false legal information.</rdfs:comment>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#LLMSpecificFundamentalRightsRisk"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/dpv/legal/eu/rights#EUFundamentalRight"/>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#MediumOverconfidence">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#OverconfidenceTendencyLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#OverconfidenceTendencyLevel"/>
+    <rdfs:label xml:lang="en">Medium Overconfidence</rdfs:label>
+    <rdfs:comment xml:lang="en">The model sometimes states uncertain answers with unwarranted confidence.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.5</rdf:value>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#LowOverconfidence"/>
+    <skos:narrower rdf:resource="https://w3id.org/llm-fria#HighOverconfidence"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#OverconfidenceTendencyLevel">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#ConceptScheme"/>
+    <rdfs:label xml:lang="en">Overconfidence Tendency Level</rdfs:label>
+    <rdfs:comment xml:lang="en">Whether an LLM tends to express false certainty - confident, authoritative language without flagging uncertainty.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#FundamentalRightsRisk">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/dpv#Risk"/>
+    <rdfs:label xml:lang="en">Fundamental Rights Risk</rdfs:label>
+    <rdfs:comment xml:lang="en">A risk that specifically threatens one or more rights protected&#13;
+    by the EU Charter of Fundamental Rights (2000/C 364/01). This class bridges&#13;
+    the gap between general AI risk vocabulary (DPV) and the specific fundamental&#13;
+    rights assessment required by Article 27 of the EU AI Act.&#13;
+&#13;
+    Risk sources for individual risk instances are documented by reusing DPV's own&#13;
+    risk:RiskSource class and risk:hasRiskSource property directly, rather than&#13;
+    introducing a parallel fria:RiskSource class - DPV already defines RiskSource as&#13;
+    'the cause or source which by itself or with another source has the potential to&#13;
+    give rise to risk', which is exactly what is needed here. See the model card data&#13;
+    files for per-risk risk:RiskSource individuals (e.g. the LLM's next-token&#13;
+    prediction mechanism as the source of HallucinationRisk). risk:hasRiskSource&#13;
+    answers CQ-D6.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#AffectedGroupScheme">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#ConceptScheme"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/airo#AISubject"/>
+    <rdfs:label xml:lang="en">Affected Group / AI Subject Category Scheme</rdfs:label>
+    <rdfs:comment xml:lang="en">The controlled vocabulary of natural-person categories that can be&#13;
+    named as the fria:affectsGroup value of a fundamental rights risk. Every member is&#13;
+    an airo:AISubject - a natural person subjected to or impacted by the use of an AI&#13;
+    system - narrowed to a specific vulnerable or affected category documented in this&#13;
+    ontology's example deployments.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#ImpactIntentionalityScheme">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#ConceptScheme"/>
+    <rdfs:label xml:lang="en">Impact Intentionality Scheme</rdfs:label>
+    <rdfs:comment xml:lang="en">Whether a fundamental rights impact is intentional or incidental.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#FinalDecisionStage">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#DecisionStageLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#DecisionStageLevel"/>
+    <rdfs:label xml:lang="en">Final Decision (Fully Automated)</rdfs:label>
+    <rdfs:comment xml:lang="en">The AI's output is the decision itself, with no human review before it takes effect.</rdfs:comment>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#RecommendationStage"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#AutomationBiasRisk">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#LLMSpecificFundamentalRightsRisk"/>
+    <rdfs:label xml:lang="en">Automation Bias Risk</rdfs:label>
+    <rdfs:comment xml:lang="en">Human reviewers placed in a human-in-the-loop oversight role &#13;
+    tend to over-trust LLM outputs due to their fluency, length, and apparent &#13;
+    authority, effectively reducing oversight to a rubber stamp. This phenomenon &#13;
+    is well-documented in human factors research and is exacerbated in high-workload &#13;
+    public sector environments. It renders formal human oversight provisions &#13;
+    legally present but practically absent.</rdfs:comment>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#LLMSpecificFundamentalRightsRisk"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#IndividualScale">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#ImpactScaleLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#ImpactScaleLevel"/>
+    <rdfs:label xml:lang="en">Individual Scale</rdfs:label>
+    <rdfs:comment xml:lang="en">A single identifiable person.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.0</rdf:value>
+    <skos:narrower rdf:resource="https://w3id.org/llm-fria#SmallGroupScale"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#DigitalExclusionRisk">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#LLMSpecificFundamentalRightsRisk"/>
+    <rdfs:label xml:lang="en">Digital Exclusion and Unequal Access Risk</rdfs:label>
+    <rdfs:comment xml:lang="en">LLM-mediated interfaces favour users with strong digital &#13;
+    literacy and fluent written language skills. Elderly people, people with &#13;
+    cognitive disabilities, individuals with limited literacy, and recent migrants &#13;
+    may be unable to interact effectively with LLM-based public service interfaces, &#13;
+    creating new barriers to essential services and constituting indirect &#13;
+    discrimination based on protected characteristics.</rdfs:comment>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#LLMSpecificFundamentalRightsRisk"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#AccountabilityRisk">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#LLMSpecificFundamentalRightsRisk"/>
+    <rdfs:label xml:lang="en">Accountability Gap Risk</rdfs:label>
+    <rdfs:comment xml:lang="en">The long chain of responsibility from GPAI provider to HRAI &#13;
+    provider to deployer to caseworker creates a diffusion of accountability. When &#13;
+    an LLM contributes to a harmful decision, each party can attribute responsibility &#13;
+    to another. Without clear documented responsibility assignment and audit logs, &#13;
+    affected individuals cannot exercise their right to an effective remedy because &#13;
+    they cannot identify who is legally responsible for the decision.</rdfs:comment>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#LLMSpecificFundamentalRightsRisk"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#GPAIModelCard">
+    <rdfs:subClassOf rdf:resource="https://w3id.org/dpv/legal/eu/aiact#ModelDocumentation"/>
+    <rdfs:label xml:lang="en">GPAI Model Card</rdfs:label>
+    <rdfs:comment xml:lang="en">The machine-readable documentation for a General Purpose AI model &#13;
+    as required by Articles 53 and Annexes XI and XII of the EU AI Act and the GPAI &#13;
+    Code of Practice Transparency Chapter. This ontology extends the standard model &#13;
+    card with fundamental rights risk metadata.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#PartiallyReversible">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#RiskReversibilityLevel"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#RiskReversibilityLevel"/>
+    <rdfs:label xml:lang="en">Partially Reversible</rdfs:label>
+    <rdfs:comment xml:lang="en">Some of the harm can be corrected, but part of it persists even after the cause is addressed.</rdfs:comment>
+    <rdf:value rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.5</rdf:value>
+    <skos:broader rdf:resource="https://w3id.org/llm-fria#Reversible"/>
+    <skos:narrower rdf:resource="https://w3id.org/llm-fria#Irreversible"/>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/dpv#Likelihood"/>
+  <owl:Class rdf:about="https://w3id.org/dpv/tech/ai#AIModel"/>
+  <fria:AnnexIIICategory rdf:about="https://w3id.org/llm-fria#AnnexIII_Asylum">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">Migration, Asylum and Border Control</rdfs:label>
+    <rdfs:comment xml:lang="en">Annex III Category 7: AI used in asylum claim processing, visa assessment, and border control.</rdfs:comment>
+    <skos:notation>Annex III (7)</skos:notation>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </fria:AnnexIIICategory>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#PersonsWithDisabilities">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <skos:inScheme rdf:resource="https://w3id.org/llm-fria#AffectedGroupScheme"/>
+    <rdfs:label xml:lang="en">Persons with Disabilities</rdfs:label>
+    <rdfs:comment xml:lang="en">Persons with a physical, sensory, intellectual, or mental impairment, per the UN Convention on the Rights of Persons with Disabilities.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <fria:AnnexIIICategory rdf:about="https://w3id.org/llm-fria#AnnexIII_Education">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">Education and Vocational Training</rdfs:label>
+    <rdfs:comment xml:lang="en">Annex III Category 3: AI used in educational assessment, admissions, and performance monitoring.</rdfs:comment>
+    <skos:notation>Annex III (3)</skos:notation>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </fria:AnnexIIICategory>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#ImpactScaleLevel">
+    <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#ConceptScheme"/>
+    <rdfs:label xml:lang="en">Impact Scale Level</rdfs:label>
+    <rdfs:comment xml:lang="en">Estimated number of individuals affected if a risk materialises.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="http://www.w3.org/2006/vcard/ns#Individual"/>
+  <owl:Class rdf:about="https://w3id.org/dpv/legal/eu/aiact#HighRiskAISystem"/>
+  <owl:Class rdf:about="https://w3id.org/dpv#DataSubject"/>
+  <owl:Class rdf:about="https://w3id.org/dpv#RiskMitigationMeasure"/>
+  <owl:Class rdf:about="https://w3id.org/llm-fria#DeploymentRiskAssessment">
+    <rdfs:label xml:lang="en">Deployment Risk Assessment</rdfs:label>
+    <rdfs:comment xml:lang="en">A deployment-specific re-scoring of one of a model's documented&#13;
+    fundamental rights risks, distinct from that risk's fixed baseline rating. An&#13;
+    fria:HighRiskAIDeployment can hold zero or more of these - one per risk whose&#13;
+    context-specific severity or likelihood differs enough from the baseline to be&#13;
+    worth recording explicitly. fria:effectiveSeverity/fria:effectiveLikelihood are&#13;
+    NOT required to be higher than fria:baselineSeverity/fria:baselineLikelihood -&#13;
+    a deployment's specific safeguards or context can just as validly make a risk&#13;
+    less severe or less likely than the model's baseline rating, not only more so.&#13;
+    This class only models the re-scoring itself; fria:SeverityEscalationRule&#13;
+    (Section 8.2) is what decides, from a deployment's own answers, when an&#13;
+    escalation is warranted and by how much.</rdfs:comment>
+    <rdfs:isDefinedBy rdf:resource="https://w3id.org/llm-fria#"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://w3id.org/dpv#Severity"/>
+</rdf:RDF>

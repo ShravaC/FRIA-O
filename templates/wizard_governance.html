@@ -1,0 +1,52 @@
+{% extends "wizard_base.html" %}
+{% block step_title %}Human oversight and governance{% endblock %}
+{% block fields %}
+<div class="field">
+  <label for="oversight_level">Required level of human oversight</label>
+  <select id="oversight_level" name="oversight_level" required>
+    <option value="" disabled {{ 'selected' if not form.oversight_level else '' }}>Select&hellip;</option>
+    {% for value, display in oversight_levels %}
+    <option value="{{ value }}" {{ 'selected' if form.oversight_level == value else '' }}>{{ display }}</option>
+    {% endfor %}
+  </select>
+  <ul class="hint-list">
+    <li><strong>Human-in-the-loop</strong> a human must review and approve every individual output before it influences a decision.</li>
+
+
+    <li><strong>Human-on-the-loop</strong> a human can monitor and intervene or override the system, but does not review every output before it is used.</li>
+    <li><strong>Fully automated</strong> no human reviews any output before it influences a decision. Prohibited for most Annex III uses.</li>
+  </ul>
+  <p class="hint">Article 14 EU AI Act requires human oversight measures proportionate to the risk; Article 27(1)(e) requires describing them here.</p>
+</div>
+
+{% macro yesno(name, question, hint='') %}
+<div class="field">
+  <label>{{ question }}</label>
+  <div class="radio-row">
+    <label class="radio-pill"><input type="radio" name="{{ name }}" value="yes" {{ 'checked' if form.get(name) == 'yes' else '' }} required> Yes</label>
+    <label class="radio-pill"><input type="radio" name="{{ name }}" value="no" {{ 'checked' if form.get(name) == 'no' else '' }}> No</label>
+  </div>
+  {% if hint %}<p class="hint">{{ hint }}</p>{% endif %}
+
+
+</div>
+{% endmacro %}
+
+{{ yesno('staff_training', 'Have staff who use the AI system received training on its limitations and automation bias?', 'Article 14(5) EU AI Act requires persons assigned to human oversight to have the necessary competence, training, and authority.') }}
+{{ yesno('individual_explanation', 'Do affected individuals receive a personalised explanation of how the AI system contributed to a decision affecting them?', 'Article 86 EU AI Act: a right to a clear and meaningful explanation of the AI system\'s role in a decision that produces legal effects or similarly significantly affects someone; Article 41 EU Charter (right to good administration) also applies.') }}
+{{ yesno('appeal_mechanism', 'Is there a formal complaint or appeal mechanism for AI-assisted decisions?', 'Required by Article 27(1)(f) EU AI Act and Article 47 EU Charter.') }}
+{{ yesno('withdrawal_procedure', 'Is there a documented procedure to pause or withdraw the AI system if serious risks materialise?', 'Article 14(4)(d)-(e) EU AI Act requires that human overseers can override, reverse, or halt the system\'s operation, including via a "stop" function.') }}
+{{ yesno('systemic_monitoring', 'Is there ongoing monitoring across the full affected population for cumulative discrimination patterns?', 'Article 26(5) EU AI Act requires deployers to monitor the AI system\'s operation and report emerging risks.') }}
+
+<div class="field">
+  <label for="next_review_date">Next review date for this FRIA</label>
+  <input type="date" id="next_review_date" name="next_review_date" value="{{ form.next_review_date or default_review_date }}" required>
+  <p class="hint">By analogy with Article 35(11) GDPR: this assessment should be reviewed periodically, and sooner if the deployment or its risk profile changes.</p>
+
+
+</div>
+{% endblock %}
+{% block back_link %}
+<a class="btn btn-text" href="{{ url_for('wizard_affected') }}">Back</a>
+{% endblock %}
+{% block submit_label %}Review draft{% endblock %}
